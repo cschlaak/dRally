@@ -1,7 +1,7 @@
 .vscode
 *.kdev4
-dRally
-drally_linux
+build
+drally
 ipxnet/*.o
 ipxnet/ipxnet
 x64
@@ -15,3 +15,7 @@ z_regex*
 *_ok.c
 *.zip
 *_32b.c
+*.INI
+*.BPA
+*.haf
+*.HAF

@@ -2,8 +2,8 @@
 #include "drally_fonts.h"
 #include "drally_structs_fixed.h"
 
-	extern __POINTER__ ___1a1114h;
-	extern __BYTE__ ___1a54d0h[];
+	extern __POINTER__ menu_bpa_license3_buf;
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 	extern __BYTE__ ___196adch[];
 	extern __BYTE__ ___1a1ef8h[];
@@ -25,8 +25,8 @@ void ___16e6ch(void){
 
 
 	s_6c = (racer_t *)___1a01e0h;
-	old_bpa_read("MENU.BPA", ___1a1114h, "mp-res.bpk");
-	bpk_decode2(___1a54d0h, ___1a1114h);
+	old_bpa_read("MENU.BPA", menu_bpa_license3_buf, "mp-res.bpk");
+	bpk_decode2(menu_bpa_entry_buf, menu_bpa_license3_buf);
 
 	j = -1;
 	while(++j < 0x117){
@@ -34,7 +34,7 @@ void ___16e6ch(void){
 		i = -1;
 		while(++i < 0x1e9){
 
-			if((px = B(___1a54d0h+0x1e9*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xd4cb+0x280*j+i) = px;
+			if((px = B(menu_bpa_entry_buf+0x1e9*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xd4cb+0x280*j+i) = px;
 		}
 	}
 

@@ -23,8 +23,8 @@
 	extern __BYTE__ ___1a1ef8h[];
 	extern __POINTER__ ___1a0f9ch;
 	extern __BYTE__ ___1a2010h[];
-	extern __BYTE__ ___1a54d0h[];
-	extern __POINTER__ ___1a1114h;
+	extern __BYTE__ menu_bpa_entry_buf[];
+	extern __POINTER__ menu_bpa_license3_buf;
 	extern int NUM_OF_LAPS;
 	extern __BYTE__ ___1de7d0h[];
 	extern __BYTE__ ___1a1028h[];
@@ -249,8 +249,8 @@ void ___33010h_cdecl(int NumCars){
 
 		switch(D(___1a1028h)){
 		case 0:
-			old_bpa_read("MENU.BPA", ___1a54d0h, strcat(strcpy(esp+0x4c, ___196b2ch[B(___1a1f64h)]), ".bpk"));
-			bpk_decode2(___1a1114h, ___1a54d0h);
+			old_bpa_read("MENU.BPA", menu_bpa_entry_buf, strcat(strcpy(esp+0x4c, ___196b2ch[B(___1a1f64h)]), ".bpk"));
+			bpk_decode2(menu_bpa_license3_buf, menu_bpa_entry_buf);
 
 			j = -1;
 			while(++j < 0x112){
@@ -258,7 +258,7 @@ void ___33010h_cdecl(int NumCars){
 				i = -1;
 				while(++i < 0x168){
 
-					if((px = read_b(___1a1114h+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
+					if((px = read_b(menu_bpa_license3_buf+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
 				}
 			}
 
@@ -266,8 +266,8 @@ void ___33010h_cdecl(int NumCars){
 			NUM_OF_LAPS = 4;
 			break;
 		case 1:
-			old_bpa_read("MENU.BPA", ___1a54d0h, strcat(strcpy(esp+0x4c, ___196b2ch[B(___1a1f64h+1)]), ".bpk"));
-			bpk_decode2(___1a1114h, ___1a54d0h);
+			old_bpa_read("MENU.BPA", menu_bpa_entry_buf, strcat(strcpy(esp+0x4c, ___196b2ch[B(___1a1f64h+1)]), ".bpk"));
+			bpk_decode2(menu_bpa_license3_buf, menu_bpa_entry_buf);
 
 			j = -1;
 			while(++j < 0x112){
@@ -275,7 +275,7 @@ void ___33010h_cdecl(int NumCars){
 				i = -1;
 				while(++i < 0x168){
 
-					if((px = read_b(___1a1114h+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
+					if((px = read_b(menu_bpa_license3_buf+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
 				}
 			}
 
@@ -283,8 +283,8 @@ void ___33010h_cdecl(int NumCars){
 			NUM_OF_LAPS = 5;
 			break;
 		case 2:
-			old_bpa_read("MENU.BPA", ___1a54d0h, strcat(strcpy(esp+0x4c, ___196b2ch[B(___1a1f64h+2)]), ".bpk"));
-			bpk_decode2(___1a1114h, ___1a54d0h);
+			old_bpa_read("MENU.BPA", menu_bpa_entry_buf, strcat(strcpy(esp+0x4c, ___196b2ch[B(___1a1f64h+2)]), ".bpk"));
+			bpk_decode2(menu_bpa_license3_buf, menu_bpa_entry_buf);
 
 			j = -1;
 			while(++j < 0x112){
@@ -292,7 +292,7 @@ void ___33010h_cdecl(int NumCars){
 				i = -1;
 				while(++i < 0x168){
 
-					if((px = read_b(___1a1114h+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
+					if((px = read_b(menu_bpa_license3_buf+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
 				}
 			}
 
@@ -300,8 +300,8 @@ void ___33010h_cdecl(int NumCars){
 			NUM_OF_LAPS = 6;
 			break;
 		case 3:
-			old_bpa_read("MENU.BPA", ___1a54d0h, "TSHAPE19.BPK");
-			bpk_decode2(___1a1114h, ___1a54d0h);
+			old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "TSHAPE19.BPK");
+			bpk_decode2(menu_bpa_license3_buf, menu_bpa_entry_buf);
 
 			j = -1;
 			while(++j < 0x112){
@@ -309,7 +309,7 @@ void ___33010h_cdecl(int NumCars){
 				i = -1;
 				while(++i < 0x168){
 
-					if((px = read_b(___1a1114h+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
+					if((px = read_b(menu_bpa_license3_buf+0x168*j+i)) != 0) write_b(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i, px);
 				}
 			}
 
@@ -347,8 +347,8 @@ void ___33010h_cdecl(int NumCars){
 		edx = B(___1a2010h+1+D(___196ad4h));
 		strcpy(esp+0x4c, ___196b2ch[edx]);
 		strcat(esp+0x4c, ".bpk");
-		old_bpa_read("MENU.BPA", ___1a54d0h, esp+0x4c);
-		bpk_decode2(___1a1114h, ___1a54d0h);
+		old_bpa_read("MENU.BPA", menu_bpa_entry_buf, esp+0x4c);
+		bpk_decode2(menu_bpa_license3_buf, menu_bpa_entry_buf);
 
 		j = -1;
 			while(++j < 0x112){
@@ -356,7 +356,7 @@ void ___33010h_cdecl(int NumCars){
 				i = -1;
 				while(++i < 0x168){
 
-					if((px = B(___1a1114h+0x168*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i) = px;
+					if((px = B(menu_bpa_license3_buf+0x168*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xfb08+0x280*j+i) = px;
 				}
 			}
 

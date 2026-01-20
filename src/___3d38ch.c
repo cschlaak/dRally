@@ -1,6 +1,6 @@
 #include "drally.h"
 
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 
 void ___3d154h(const char * pal_name);
@@ -21,8 +21,8 @@ void ___3d38ch(void){
 	while(++n < 0x100) __DISPLAY_SET_PALETTE_COLOR(0, 0, 0, n);
 
 	___3d154h("apogee.pal");
-	old_bpa_read("MENU.BPA", ___1a54d0h, "apogee.bpk");
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "apogee.bpk");
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	n = -1;
@@ -30,8 +30,8 @@ void ___3d38ch(void){
 	___3d2bch();
 
 	___3d154h("gtlogo4.pal");
-	old_bpa_read("MENU.BPA", ___1a54d0h, "gtlogo4.bpk");
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "gtlogo4.bpk");
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	n = -1;
@@ -39,8 +39,8 @@ void ___3d38ch(void){
 	___3d2bch();
 
 	___3d154h("remedy.pal");
-	old_bpa_read("MENU.BPA", ___1a54d0h, "remedy.bpk");
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "remedy.bpk");
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	n = -1;

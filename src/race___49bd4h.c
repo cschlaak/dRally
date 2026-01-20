@@ -43,7 +43,7 @@ typedef struct spectator_s {
 	extern char ___19bd64h[16];
 	extern char TRX_BPA[14];
 	extern __BYTE__ ___243d90h[];
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern int TRX_WIDTH;
 	extern int TRX_HEIGHT;
 	extern __BYTE__ ___243cech[];
@@ -64,7 +64,7 @@ void race___49bd4h(void){
 
 
 	s_35e = (struct_35e_t *)___1e6ed0h;
-	TrxInf = (tr_inf_t *)___1a54d0h;
+	TrxInf = (tr_inf_t *)menu_bpa_entry_buf;
 	old_bpa_read(strcat(strcpy(TRX_BPA, ___19bd64h), ".BPA"), (__POINTER__)TrxInf, strcat(strcpy(___243d90h, ___19bd64h), "-INF.BIN"));
 
 	TrxInf->w = SDL_SwapLE32(TrxInf->w);

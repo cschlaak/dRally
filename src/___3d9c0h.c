@@ -1,7 +1,7 @@
 #include "drally.h"
 #include "drally_keyboard.h"
 
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 
 void bpk_decode2(__POINTER__, __POINTER__);
@@ -21,8 +21,8 @@ int ___3d9c0h_cdecl(const char * A1, const char * A2, int A3){
 
 
 	___3d154h(A1);
-	old_bpa_read("MENU.BPA", ___1a54d0h, A2);
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, A2);
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	n = 0x3c*A3;

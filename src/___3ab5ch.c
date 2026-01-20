@@ -6,8 +6,8 @@
 #include "sfx.h"
 #include "watcom106.h"
 
-	extern __POINTER__ ___1a1114h;
-	extern __BYTE__ ___1a54d0h[];
+	extern __POINTER__ menu_bpa_license3_buf;
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern __BYTE__ ___1a1ef8h[];
 	extern __BYTE__ ___1a1ed0h[];
 	extern __POINTER__ ___1a0fb8h;
@@ -80,8 +80,8 @@ __DWORD__ ___3ab5ch_cdecl(__DWORD__ A1){
 	cdp = (cardata_t *)___18e298h;
 
 	D(esp+0x44) = 0x70;
-	old_bpa_read("MENU.BPA", ___1a1114h, "licence3.bpk");
-	bpk_decode2(___1a54d0h, ___1a1114h);
+	old_bpa_read("MENU.BPA", menu_bpa_license3_buf, "licence3.bpk");
+	bpk_decode2(menu_bpa_entry_buf, menu_bpa_license3_buf);
 	B(esp+0x54) = 1;
 	D(___1a1ed0h) = 0;
 	s_6c[D(___1a1ef8h)].color = 0;
@@ -98,7 +98,7 @@ __DWORD__ ___3ab5ch_cdecl(__DWORD__ A1){
 		i = -1;
 		while(++i < 0x212){
 
-			if((px = B(___1a54d0h+0x212*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*(112+j)+(63+i)) = px;
+			if((px = B(menu_bpa_entry_buf+0x212*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*(112+j)+(63+i)) = px;
 		}
 	}
 
@@ -214,7 +214,7 @@ __DWORD__ ___3ab5ch_cdecl(__DWORD__ A1){
 				i = -1;
 				while(++i < 0x212){
 
-					if((px = B(___1a54d0h+0x212*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*(D(esp+0x44)+j)+ebp+i) = px;
+					if((px = B(menu_bpa_entry_buf+0x212*j+i)) != 0) B(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*(D(esp+0x44)+j)+ebp+i) = px;
 				}
 			}
 

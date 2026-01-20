@@ -4,7 +4,7 @@
     extern __POINTER__ ___1a1e98h;
     extern __BYTE__ * ___1a1eb8h;
     extern __POINTER__ ___1a0198h[4];
-    extern __BYTE__ ___1a54d0h[];
+    extern __BYTE__ menu_bpa_entry_buf[];
 
 __POINTER__ ___3f71ch__allocateMemory(int);
 void old_bpa_read(const char *, __POINTER__, const char *);
@@ -24,9 +24,9 @@ __POINTER__ dRally_Assets_loadDecode(const char * bpa, const char * name, int si
 
 	__POINTER__ 	rslt;
 
-    old_bpa_read(bpa, ___1a54d0h, name);
+    old_bpa_read(bpa, menu_bpa_entry_buf, name);
 	rslt = ___3f71ch__allocateMemory(size);
-	bpk_decode2(rslt, ___1a54d0h);
+	bpk_decode2(rslt, menu_bpa_entry_buf);
 
 	return rslt;
 }

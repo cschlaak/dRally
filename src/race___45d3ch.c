@@ -20,7 +20,7 @@ typedef struct rgbf_s {
 	extern __BYTE__ ___196e70h[];
 	extern int CURRENT_VIEWPORT_X;
 	extern rgbf_t ___1a42c0h[0x100];
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern __POINTER__ BACKBUFFER;
 	extern __BYTE__ ___2432fch[];
 	extern __BYTE__ ___243898h[];
@@ -98,12 +98,12 @@ void race___45d3ch(void){
 	race___46738h__VGA13_PRESENTCLEARSCREEN();
 
 	edx = -1;
-	while(++edx < 0xc8) memcpy(___1a54d0h+0x100*edx, BACKBUFFER+0x200*edx+0xa0, 0x100);
+	while(++edx < 0xc8) memcpy(menu_bpa_entry_buf+0x100*edx, BACKBUFFER+0x200*edx+0xa0, 0x100);
 
 	edx = -1;
-	while(++edx < 0xc8) memcpy(___1a54d0h+0x40*edx+0xc900, BACKBUFFER+0x200*edx+0x60, 0x40);
+	while(++edx < 0xc8) memcpy(menu_bpa_entry_buf+0x40*edx+0xc900, BACKBUFFER+0x200*edx+0x60, 0x40);
 
-	memset(___1a54d0h+0xc800, 0, 0x100);
+	memset(menu_bpa_entry_buf+0xc800, 0, 0x100);
 	dangle = 0.9;
 	angle = 1.0;
 	D(___243898h) = 0;
@@ -127,7 +127,7 @@ void race___45d3ch(void){
 		while(++n < 0xc8){
 
 			i = (int)(angle/1.4);
-			memcpy(VGA13_ACTIVESCREEN+0x140*n, ___1a54d0h+0xc940+0x40*n-i, i);
+			memcpy(VGA13_ACTIVESCREEN+0x140*n, menu_bpa_entry_buf+0xc940+0x40*n-i, i);
 		}
 
 		__VGA13_PRESENTSCREEN__();
@@ -149,7 +149,7 @@ void race___45d3ch(void){
 
 				H(edx) += L(edx);
 				eax += !!(H(edx) < L(edx));
-				B(VGA13_ACTIVESCREEN+0x40+0x140*k+eax) = B(___1a54d0h+256*D(___2432f4h)+n);
+				B(VGA13_ACTIVESCREEN+0x40+0x140*k+eax) = B(menu_bpa_entry_buf+256*D(___2432f4h)+n);
 			}
 
 			D(___2432ech) += D(___243304h);
@@ -267,7 +267,7 @@ void race___46a10h(void){
 		}
 
 		n = -1;
-		while(++n < 200) memcpy(___1a54d0h+0x140*n, BACKBUFFER+0x200*n+0x60, 0x140);
+		while(++n < 200) memcpy(menu_bpa_entry_buf+0x140*n, BACKBUFFER+0x200*n+0x60, 0x140);
 
 		n = -1;
 		while(++n < 600){
@@ -334,8 +334,8 @@ void race___46a10h(void){
 					}
 					else {
 
-						W(VGA13_ACTIVESCREEN+2*(0x140*j+i)) = W(___1a54d0h+0x140*eax+edi);
-						W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+0x140) = W(___1a54d0h+0x140*eax+edi+0x140);
+						W(VGA13_ACTIVESCREEN+2*(0x140*j+i)) = W(menu_bpa_entry_buf+0x140*eax+edi);
+						W(VGA13_ACTIVESCREEN+2*(0x140*j+i)+0x140) = W(menu_bpa_entry_buf+0x140*eax+edi+0x140);
 					}
 				}
 			}
@@ -363,20 +363,20 @@ void race___46a10h(void){
 		}
 
 		n = -1;
-		while(++n < 0xc8) memcpy(___1a54d0h+0x100*n, BACKBUFFER+0x200*n+0xa0, 0x100);
+		while(++n < 0xc8) memcpy(menu_bpa_entry_buf+0x100*n, BACKBUFFER+0x200*n+0xa0, 0x100);
 
 		n = -1;
-		while(++n < 0xc8) memcpy(___1a54d0h+0xc900+0x40*n, BACKBUFFER+0x200*n+0x60, 0x40);
+		while(++n < 0xc8) memcpy(menu_bpa_entry_buf+0xc900+0x40*n, BACKBUFFER+0x200*n+0x60, 0x40);
 
 		n = -1;
 		while(++n < 0x64){
 
-			memcpy(___1a54d0h+0xc800, ___1a54d0h+0xc700-0x100*n, 0x100);
-			memcpy(___1a54d0h+0xc700-0x100*n, ___1a54d0h+0x100*n, 0x100);
-			memcpy(___1a54d0h+0x100*n, ___1a54d0h+0xc800, 0x100);
+			memcpy(menu_bpa_entry_buf+0xc800, menu_bpa_entry_buf+0xc700-0x100*n, 0x100);
+			memcpy(menu_bpa_entry_buf+0xc700-0x100*n, menu_bpa_entry_buf+0x100*n, 0x100);
+			memcpy(menu_bpa_entry_buf+0x100*n, menu_bpa_entry_buf+0xc800, 0x100);
 		}
 
-		memset(___1a54d0h+0xc800, 0, 0x100);
+		memset(menu_bpa_entry_buf+0xc800, 0, 0x100);
 		dangle = 0.9;
 		angle = 90.0;
 		D(___2432fch) = 0x40;
@@ -407,7 +407,7 @@ void race___46a10h(void){
 			while(++n < 0xc8){
 
 				D(esp+0x48) = (int)(angle/1.4);
-				memcpy(VGA13_ACTIVESCREEN+0x40+___243308h_i+0x140*n-0x40, ___1a54d0h+0xc940+0x40*n-D(esp+0x48), D(esp+0x48));
+				memcpy(VGA13_ACTIVESCREEN+0x40+___243308h_i+0x140*n-0x40, menu_bpa_entry_buf+0xc940+0x40*n-D(esp+0x48), D(esp+0x48));
 			}
 
 			__VGA13_PRESENTSCREEN__();
@@ -454,7 +454,7 @@ void race___46a10h(void){
 				while(++n < 0x100){
 
 					H(edx) += L(edx);
-					B(VGA13_ACTIVESCREEN+0x40+___243308h_i+edi) = B(___1a54d0h+ebx+n);
+					B(VGA13_ACTIVESCREEN+0x40+___243308h_i+edi) = B(menu_bpa_entry_buf+ebx+n);
 					edi += !!(H(edx) < L(edx));
 				}
 

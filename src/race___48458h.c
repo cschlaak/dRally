@@ -13,7 +13,7 @@
 	extern __BYTE__ ___1a51d0h[];
 	extern __BYTE__ ___1a4ec0h[];
 	extern __BYTE__ ___196e70h[];
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern kb_control_t ___1a1140h;
 	extern __DWORD__ ___1a1164h_gp_accelerate;
 	extern __DWORD__ ___1a113ch_gp_brake;
@@ -158,7 +158,7 @@ void race___48458h(void){
 	strcpy(___1a21a0h+0xc4e, "..........INS");
 	strcpy(___1a21a0h+0xc5d, "..........DEL");
 	
-	memcpy(___1a54d0h+0xfa00, VGA13_ACTIVESCREEN, 0xfa00);
+	memcpy(menu_bpa_entry_buf+0xfa00, VGA13_ACTIVESCREEN, 0xfa00);
 	memcpy(___1a4ec0h, ___1a51d0h, 0x300);
 	D(___196e70h) = 0;
 	race___45ad4h();
@@ -172,8 +172,8 @@ void race___48458h(void){
 		if((int)edx >= 0x3f) break;
 	}
 
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "KEYCOM3.BPK");
-	bpk_decode2(VGA13_ACTIVESCREEN, ___1a54d0h);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "KEYCOM3.BPK");
+	bpk_decode2(VGA13_ACTIVESCREEN, menu_bpa_entry_buf);
 	old_bpa_read("ENGINE.BPA", ___1a4ec0h, "KEYCOM3.PAL");
 	___483d4h_cdecl(VGA13_ACTIVESCREEN+0x0a3c, "     GLOBAL KEY-DEFINITIONS");
 	___483d4h_cdecl(VGA13_ACTIVESCREEN+0x193c, "   TAB.............STATUS BAR");
@@ -246,8 +246,8 @@ void race___48458h(void){
 		if((int)edx >= 0x3f) break;
 	}
 
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "INFO2.BPK");
-	bpk_decode2(VGA13_ACTIVESCREEN, ___1a54d0h);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "INFO2.BPK");
+	bpk_decode2(VGA13_ACTIVESCREEN, menu_bpa_entry_buf);
 	old_bpa_read("ENGINE.BPA", ___1a4ec0h, "INFO2.PAL");
 	D(___196e70h) = 0;
 	race___45ad4h();
@@ -297,7 +297,7 @@ void race___48458h(void){
 		if((int)edx >= 0x3f) break;
 	}
 
-	memcpy(VGA13_ACTIVESCREEN, ___1a54d0h+0xfa00, 0xfa00);
+	memcpy(VGA13_ACTIVESCREEN, menu_bpa_entry_buf+0xfa00, 0xfa00);
 	memcpy(___1a4ec0h, ___1a51d0h, 0x300);
 	D(___196e70h) = 0;
 	race___45ad4h();

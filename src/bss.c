@@ -117,7 +117,7 @@ __POINTER__ ___1a1104h;
 __POINTER__ ___1a1108h;
 __POINTER__ ___1a110ch;
 __DWORD__ ___1a1110h_gp_steer_left;
-__POINTER__ ___1a1114h;
+__POINTER__ menu_bpa_license3_buf;
 __DWORD__ ___1a1118h_gp_machine_gun;
 __DWORD__ ___1a111ch_gp_drop_mine;
 __DWORD__ ___1a1120h_gp_turbo_boost;
@@ -223,7 +223,7 @@ __BYTE__ ___1a42c0h[0xc00];
 __BYTE__ ___1a4ec0h[0x300];
 __BYTE__ ___1a51c0h[0x10];
 __BYTE__ ___1a51d0h[0x300];
-__BYTE__ ___1a54d0h[0x4b000];
+__BYTE__ menu_bpa_entry_buf[0x54b57];
 
 __BYTE__ ___1c9ec0h[0x10];
 __BYTE__ ___1c9ed0h[0x10];

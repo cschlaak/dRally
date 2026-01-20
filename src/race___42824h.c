@@ -58,7 +58,7 @@ typedef struct x2c_s {
 	extern __POINTER__ TRX_IMA;
 	extern __BYTE__ ___243d08h[];
 	extern __BYTE__ ___196dach[];
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern int TRX_WIDTH_QTR;
 	extern int TRX_HEIGHT_QTR;
 	extern __POINTER__ TRX_VAI;
@@ -173,16 +173,16 @@ void race___42824h(void){
 	D(___243d08h) = 0x100;
 
 	strcat(strcpy(fname, ___19bd64h), "-MAS.BPK");
-	old_bpa_read(TRX_BPA, ___1a54d0h, fname);
-	bpk_decode4(TRX_WIDTH*TRX_HEIGHT, 0x30a, TRX_MAS, ___1a54d0h);
+	old_bpa_read(TRX_BPA, menu_bpa_entry_buf, fname);
+	bpk_decode4(TRX_WIDTH*TRX_HEIGHT, 0x30a, TRX_MAS, menu_bpa_entry_buf);
 
 	strcat(strcpy(fname, ___19bd64h), "-VAI.BPK");
-	old_bpa_read(TRX_BPA, ___1a54d0h, fname);
-	bpk_decode4(TRX_WIDTH_QTR*TRX_HEIGHT_QTR, 0x30a, TRX_VAI, ___1a54d0h);
+	old_bpa_read(TRX_BPA, menu_bpa_entry_buf, fname);
+	bpk_decode4(TRX_WIDTH_QTR*TRX_HEIGHT_QTR, 0x30a, TRX_VAI, menu_bpa_entry_buf);
 
 	strcat(strcpy(fname, ___19bd64h), "-LR1.BPK");
-	old_bpa_read(TRX_BPA, ___1a54d0h, fname);
-	bpk_decode4(TRX_WIDTH_QTR*TRX_HEIGHT_QTR, 0x30a, TRX_LR1, ___1a54d0h);  
+	old_bpa_read(TRX_BPA, menu_bpa_entry_buf, fname);
+	bpk_decode4(TRX_WIDTH_QTR*TRX_HEIGHT_QTR, 0x30a, TRX_LR1, menu_bpa_entry_buf);  
 
 
 	s_54 = (struct_54_t *)___1de7d0h;
@@ -192,9 +192,9 @@ void race___42824h(void){
 
 		suffix = ((s_54[n].__24 == 1)&&((int)D(___1de580h+0x94*n) < 6)) ? "-S.BPK" : ".BPK";
 		strcat(strcpy(fname, ___196dfch[D(___1de580h+0x94*n)]), suffix);
-		old_bpa_read("ENGINE.BPA", ___1a54d0h, fname);
+		old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, fname);
 		CarSpinsStripe = (__BYTE__ *)___243d74h[n];
-		bpk_decode2(CarSpinsStripe, ___1a54d0h);	// 40*40*96
+		bpk_decode2(CarSpinsStripe, menu_bpa_entry_buf);	// 40*40*96
 
 		i = -1;
 		while(++i < sizeof(car_spins_t)){
@@ -203,52 +203,52 @@ void race___42824h(void){
 		}
 	}
 
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "MINES1A.BPK");
-	bpk_decode2(RACE_MINES1A_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "BLOWI.BPK");
-	bpk_decode2(RACE_BLOWI_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "FLAME1.BPK");
-	bpk_decode2(RACE_FLAMEX_BPK[0], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "FLAME2.BPK");
-	bpk_decode2(RACE_FLAMEX_BPK[1], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "FLAME3.BPK");
-	bpk_decode2(RACE_FLAMEX_BPK[2], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "FLAME4.BPK");
-	bpk_decode2(RACE_FLAMEX_BPK[3], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "FLAME5.BPK");
-	bpk_decode2(RACE_FLAMEX_BPK[4], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "FLAME6.BPK");
-	bpk_decode2(RACE_FLAMEX_BPK[5], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "SHOTS.BPK");
-	bpk_decode2(RACE_SHOTS_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, D(___196dach) ? "OBST_REV.BPK" : "OBSTACLE.BPK");
-	bpk_decode2(RACE_OBSTACLE_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "PEDESTR.BPK");
-	bpk_decode2(RACE_PEDESTR_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "SPLAT3.BPK");
-	bpk_decode2(RACE_SPLATX_BPK[0], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "SPLAT4.BPK");
-	bpk_decode2(RACE_SPLATX_BPK[1], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "ROCKET1.BPK");
-	bpk_decode2(RACE_ROCKETX_BPK[0], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "ROCKET2.BPK");
-	bpk_decode2(RACE_ROCKETX_BPK[1], ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "BURN1A.BPK");
-	bpk_decode2(RACE_BURN1A_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "SMOKE.BPK");
-	bpk_decode2(RACE_SMOKE_BPK, ___1a54d0h);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "MINES1A.BPK");
+	bpk_decode2(RACE_MINES1A_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "BLOWI.BPK");
+	bpk_decode2(RACE_BLOWI_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "FLAME1.BPK");
+	bpk_decode2(RACE_FLAMEX_BPK[0], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "FLAME2.BPK");
+	bpk_decode2(RACE_FLAMEX_BPK[1], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "FLAME3.BPK");
+	bpk_decode2(RACE_FLAMEX_BPK[2], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "FLAME4.BPK");
+	bpk_decode2(RACE_FLAMEX_BPK[3], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "FLAME5.BPK");
+	bpk_decode2(RACE_FLAMEX_BPK[4], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "FLAME6.BPK");
+	bpk_decode2(RACE_FLAMEX_BPK[5], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "SHOTS.BPK");
+	bpk_decode2(RACE_SHOTS_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, D(___196dach) ? "OBST_REV.BPK" : "OBSTACLE.BPK");
+	bpk_decode2(RACE_OBSTACLE_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "PEDESTR.BPK");
+	bpk_decode2(RACE_PEDESTR_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "SPLAT3.BPK");
+	bpk_decode2(RACE_SPLATX_BPK[0], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "SPLAT4.BPK");
+	bpk_decode2(RACE_SPLATX_BPK[1], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "ROCKET1.BPK");
+	bpk_decode2(RACE_ROCKETX_BPK[0], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "ROCKET2.BPK");
+	bpk_decode2(RACE_ROCKETX_BPK[1], menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "BURN1A.BPK");
+	bpk_decode2(RACE_BURN1A_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "SMOKE.BPK");
+	bpk_decode2(RACE_SMOKE_BPK, menu_bpa_entry_buf);
 	
-	old_bpa_read(TRX_BPA, ___1a54d0h, strcat(strcpy(fname, ___19bd64h), "-SHA.BPK"));
-	bpk_decode4(4, 0, ___243c5ch, ___1a54d0h);
+	old_bpa_read(TRX_BPA, menu_bpa_entry_buf, strcat(strcpy(fname, ___19bd64h), "-SHA.BPK"));
+	bpk_decode4(4, 0, ___243c5ch, menu_bpa_entry_buf);
 	D(___243c5ch) = SDL_SwapLE32(D(___243c5ch));
-	bpk_decode4(4, 4, ___2438c4h, ___1a54d0h);
+	bpk_decode4(4, 4, ___2438c4h, menu_bpa_entry_buf);
 	D(___2438c4h) = SDL_SwapLE32(D(___2438c4h));
-	bpk_decode4(4*D(___243c5ch), 8, X___1de920h, ___1a54d0h);
-	bpk_decode4(4*D(___243c5ch), 4*D(___243c5ch)+8, Y___1ded20h, ___1a54d0h);
-	bpk_decode4(4*D(___243c5ch), 8*D(___243c5ch)+8, ___1df120h, ___1a54d0h);
-	bpk_decode4(4*D(___2438c4h), 0xc*D(___243c5ch)+8, ___1e8448h, ___1a54d0h);
-	bpk_decode4(4*D(___2438c4h), 4*D(___2438c4h)+0xc*D(___243c5ch)+8, ___1e8048h, ___1a54d0h);
-	bpk_decode4(4*D(___2438c4h), 8*D(___2438c4h)+0xc*D(___243c5ch)+8, ___1e7c48h, ___1a54d0h);
+	bpk_decode4(4*D(___243c5ch), 8, X___1de920h, menu_bpa_entry_buf);
+	bpk_decode4(4*D(___243c5ch), 4*D(___243c5ch)+8, Y___1ded20h, menu_bpa_entry_buf);
+	bpk_decode4(4*D(___243c5ch), 8*D(___243c5ch)+8, ___1df120h, menu_bpa_entry_buf);
+	bpk_decode4(4*D(___2438c4h), 0xc*D(___243c5ch)+8, ___1e8448h, menu_bpa_entry_buf);
+	bpk_decode4(4*D(___2438c4h), 4*D(___2438c4h)+0xc*D(___243c5ch)+8, ___1e8048h, menu_bpa_entry_buf);
+	bpk_decode4(4*D(___2438c4h), 8*D(___2438c4h)+0xc*D(___243c5ch)+8, ___1e7c48h, menu_bpa_entry_buf);
 	for (int i = 0; i < 256; i++) {
 		((int*)X___1de920h)[i] = SDL_SwapLE32(((int*)X___1de920h)[i]);
 		((int*)Y___1ded20h)[i] = SDL_SwapLE32(((int*)Y___1ded20h)[i]);
@@ -258,12 +258,12 @@ void race___42824h(void){
 		((int*)___1e7c48h)[i] = SDL_SwapLE32(((int*)___1e7c48h)[i]);
 	}
 
-	old_bpa_read(TRX_BPA, ___1a54d0h, strcat(strcpy(fname, ___19bd64h), "-SCE.BPK"));
+	old_bpa_read(TRX_BPA, menu_bpa_entry_buf, strcat(strcpy(fname, ___19bd64h), "-SCE.BPK"));
 
 	NUM_OF_OBJECTS = 0;
-    bpk_decode4(1, 0, (__POINTER__)&NUM_OF_OBJECTS, ___1a54d0h);
+    bpk_decode4(1, 0, (__POINTER__)&NUM_OF_OBJECTS, menu_bpa_entry_buf);
 	NUM_OF_OBJECTS = SDL_SwapLE32(NUM_OF_OBJECTS);
-    bpk_decode4(sizeof(xc50_t)*NUM_OF_OBJECTS, 1, (__POINTER__)&___1f3b08h, ___1a54d0h);
+    bpk_decode4(sizeof(xc50_t)*NUM_OF_OBJECTS, 1, (__POINTER__)&___1f3b08h, menu_bpa_entry_buf);
 	for (int i = 0; i < NUM_OF_OBJECTS; i++)
 	{
 		xc50_t* obj = &___1f3b08h[i];
@@ -295,10 +295,10 @@ void race___42824h(void){
 		obj->_C4C = SDL_SwapLE32(obj->_C4C);
 	}
 	NUM_OF_TEXTURES = 0;
-    bpk_decode4(1, sizeof(xc50_t)*NUM_OF_OBJECTS+1, (__POINTER__)&NUM_OF_TEXTURES, ___1a54d0h);
+    bpk_decode4(1, sizeof(xc50_t)*NUM_OF_OBJECTS+1, (__POINTER__)&NUM_OF_TEXTURES, menu_bpa_entry_buf);
 	NUM_OF_TEXTURES = SDL_SwapLE32(NUM_OF_TEXTURES);
 
-    if(NUM_OF_TEXTURES > 0) bpk_decode4(sizeof(x2c_t)*NUM_OF_TEXTURES, sizeof(xc50_t)*NUM_OF_OBJECTS+2, (__POINTER__)&___240b48h, ___1a54d0h);
+    if(NUM_OF_TEXTURES > 0) bpk_decode4(sizeof(x2c_t)*NUM_OF_TEXTURES, sizeof(xc50_t)*NUM_OF_OBJECTS+2, (__POINTER__)&___240b48h, menu_bpa_entry_buf);
 	for (int i = 0; i < NUM_OF_TEXTURES; i++)
 	{
 		x2c_t* texture = &___240b48h[i];
@@ -337,11 +337,11 @@ void race___42824h(void){
     case '7':
     case '8':
     case '9':
-        bpk_decode4(0x493e0, sizeof(x2c_t)*NUM_OF_TEXTURES+sizeof(xc50_t)*NUM_OF_OBJECTS+2, ___243d5ch, ___1a54d0h);
+        bpk_decode4(0x493e0, sizeof(x2c_t)*NUM_OF_TEXTURES+sizeof(xc50_t)*NUM_OF_OBJECTS+2, ___243d5ch, menu_bpa_entry_buf);
         break;
     case '1':
     case '2':
-        bpk_decode4(0x5f370, sizeof(x2c_t)*NUM_OF_TEXTURES+sizeof(xc50_t)*NUM_OF_OBJECTS+2, ___243d5ch, ___1a54d0h);
+        bpk_decode4(0x5f370, sizeof(x2c_t)*NUM_OF_TEXTURES+sizeof(xc50_t)*NUM_OF_OBJECTS+2, ___243d5ch, menu_bpa_entry_buf);
         break;
     default: 
         break;
@@ -359,83 +359,83 @@ void race___42824h(void){
 	for (int i = 0; i < 256; i++) {
 		TRX_OHI_DAT[i] = SDL_SwapLE32(TRX_OHI_DAT[i]);
 	}
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "GEN-FLA.BPK");
-	bpk_decode2(GEN_FLA_BPK, ___1a54d0h);  
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "GEN-LAM.BPK");
-	bpk_decode2(GEN_LAM_BPK, ___1a54d0h);
-	old_bpa_read("ENGINE.BPA", ___1a54d0h, "GEN-MES.BPK");
-	bpk_decode2(GEN_MES_BPK, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAMSLID.BPK");
-	bpk_decode2(DAMSLID_BPK, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "BOARDS.BPK");
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "GEN-FLA.BPK");
+	bpk_decode2(GEN_FLA_BPK, menu_bpa_entry_buf);  
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "GEN-LAM.BPK");
+	bpk_decode2(GEN_LAM_BPK, menu_bpa_entry_buf);
+	old_bpa_read("ENGINE.BPA", menu_bpa_entry_buf, "GEN-MES.BPK");
+	bpk_decode2(GEN_MES_BPK, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAMSLID.BPK");
+	bpk_decode2(DAMSLID_BPK, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "BOARDS.BPK");
 
 	if(D(0x94*D(MY_CAR_IDX)+___1de580h+0x2c) == 0){
 
-		bpk_decode4(0x1a00, 0x1a00*D(MY_CAR_IDX)+0x8800, ___1c9f10h, ___1a54d0h);
+		bpk_decode4(0x1a00, 0x1a00*D(MY_CAR_IDX)+0x8800, ___1c9f10h, menu_bpa_entry_buf);
 	}
 	else {
 
-		bpk_decode4(0x1a00, 0x2200*D(MY_CAR_IDX), ___1c9f10h, ___1a54d0h);
+		bpk_decode4(0x1a00, 0x2200*D(MY_CAR_IDX), ___1c9f10h, menu_bpa_entry_buf);
 	}
 
 	n = -1;
 	if(++n == D(MY_CAR_IDX)) n++;
-	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x1a00, ___1a54d0h);
+	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x1a00, menu_bpa_entry_buf);
 	if(++n == D(MY_CAR_IDX)) n++;
-	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x2200, ___1a54d0h);
+	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x2200, menu_bpa_entry_buf);
 	if(++n == D(MY_CAR_IDX)) n++;
-	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x2a00, ___1a54d0h);
+	bpk_decode4(0x800, 0x2200*n+0x1a00, ___1c9f10h+0x2a00, menu_bpa_entry_buf);
 
 
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "RASTI1.BPK");
-	bpk_decode2(RASTI1_BPK, ___1a54d0h);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "RASTI1.BPK");
+	bpk_decode2(RASTI1_BPK, menu_bpa_entry_buf);
 
 	switch(D(0x94*D(MY_CAR_IDX)+___1de580h)){
 	case 0:
-		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-KUP.BPK");
+		old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAM-KUP.BPK");
 		break;
 	case 1:
-		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-PIC.BPK");
+		old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAM-PIC.BPK");
 		break;
 	case 2:
-		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-SED.BPK");
+		old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAM-SED.BPK");
 		break;
 	case 3:
-		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-CAM.BPK");
+		old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAM-CAM.BPK");
 		break;
 	case 4:
-		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-POR.BPK");
+		old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAM-POR.BPK");
 		break;
 	case 5:
-		old_bpa_read("IBFILES.BPA", ___1a54d0h, "DAM-LOT.BPK");
+		old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "DAM-LOT.BPK");
 		break;
 	default:
 		break;
 	}
 
-	bpk_decode4(0x1f80, 0x1f80*D(MY_CAR_IDX), ___1d5890h, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "BIGNUM6.BPK");
-	bpk_decode2(___1de210h, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "SMALFO4A.BPK");
-	bpk_decode2(___1d7810h, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "POSNUM2.BPK");
-	bpk_decode2(___1d8910h, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "OWN-NUM1.BPK");
-	bpk_decode2(___1d8a10h, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "OTH-NUM1.BPK");
-	bpk_decode2(___1d2710h, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "GOALNUM2.BPK");
-	bpk_decode2(GOALNUM2_BPK, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "SIDEBOM1.BPK");
-	bpk_decode2(SIDEBOM1_BPK, ___1a54d0h);
-	old_bpa_read("IBFILES.BPA", ___1a54d0h, "SMALLBAR.BPK");
+	bpk_decode4(0x1f80, 0x1f80*D(MY_CAR_IDX), ___1d5890h, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "BIGNUM6.BPK");
+	bpk_decode2(___1de210h, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "SMALFO4A.BPK");
+	bpk_decode2(___1d7810h, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "POSNUM2.BPK");
+	bpk_decode2(___1d8910h, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "OWN-NUM1.BPK");
+	bpk_decode2(___1d8a10h, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "OTH-NUM1.BPK");
+	bpk_decode2(___1d2710h, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "GOALNUM2.BPK");
+	bpk_decode2(GOALNUM2_BPK, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "SIDEBOM1.BPK");
+	bpk_decode2(SIDEBOM1_BPK, menu_bpa_entry_buf);
+	old_bpa_read("IBFILES.BPA", menu_bpa_entry_buf, "SMALLBAR.BPK");
 
 	if(D(0x94*D(MY_CAR_IDX)+___1de580h+0x2c) == 0){
 
-		bpk_decode4(0x800, 0x800*D(MY_CAR_IDX)+0x2000, ___1d8110h, ___1a54d0h);
+		bpk_decode4(0x800, 0x800*D(MY_CAR_IDX)+0x2000, ___1d8110h, menu_bpa_entry_buf);
 	}
 	else {
 
-		bpk_decode4(0x800, 0x800*D(MY_CAR_IDX), ___1d8110h, ___1a54d0h);
+		bpk_decode4(0x800, 0x800*D(MY_CAR_IDX), ___1d8110h, menu_bpa_entry_buf);
 	}
 }

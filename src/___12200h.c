@@ -91,7 +91,7 @@
 	extern __POINTER__ ___1a0f84h;
 	extern __POINTER__ ___1a0f98h;
 	extern __POINTER__ ___1a0f8ch;
-	extern __POINTER__ ___1a1114h;
+	extern __POINTER__ menu_bpa_license3_buf;
 	extern __POINTER__ ___1a0f94h;
 	extern __POINTER__ ___1a1100h__VESA101h_DefaultScreenBuffer;
 
@@ -196,7 +196,8 @@ void ___1240ch(void){
 
 void ___2faf0h(void){
 
-    ___1a1114h = ___3f71ch__allocateMemory(0x18150);
+	// buffer for LICENCE3.BPK
+    menu_bpa_license3_buf = ___3f71ch__allocateMemory(0x2463e);
 
     ___1a0f90h = dRally_Assets_loadDecode("MENU.BPA", "badtit.bpk", 0x1b80);
     ___1a0f88h = dRally_Assets_loadDecode("MENU.BPA", "badsnap.bpk", 0xe400);
@@ -348,6 +349,6 @@ void ___2fc50h(void){
 	dRMemory_free(___1a0f84h);
 	dRMemory_free(___1a0f98h);
 	dRMemory_free(___1a0f8ch);
-	dRMemory_free(___1a1114h);
+	dRMemory_free(menu_bpa_license3_buf);
 	dRMemory_free(___1a0f94h);
 }

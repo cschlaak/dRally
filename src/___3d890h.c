@@ -1,6 +1,6 @@
 #include "drally.h"
 
-	extern __BYTE__ ___1a54d0h[0x4b000];
+	extern __BYTE__ menu_bpa_entry_buf[];
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 
 void ___3d154h(const char * pal_name);
@@ -20,8 +20,8 @@ void ___3d890h(void){
 	while(++n < 0x100) __DISPLAY_SET_PALETTE_COLOR(0, 0, 0, n);
 
 	___3d154h("startscr.pal");
-	old_bpa_read("MENU.BPA", ___1a54d0h, "startscr.bpk");
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "startscr.bpk");
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	__WAIT_5();

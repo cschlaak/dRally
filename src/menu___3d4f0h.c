@@ -11,7 +11,7 @@ typedef struct x655_s {
 
 	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
 	extern __POINTER__ ___1a1124h__VESA101h_ScreenBufferA;
-	extern __BYTE__ ___1a54d0h[];
+	extern __BYTE__ menu_bpa_entry_buf[];
 
 void ___2b318h(void);
 void ___58c60h(void);
@@ -67,15 +67,15 @@ void menu___3d4f0h(void){
 	}
 
 	___3d154h("credit1.pal");
-	old_bpa_read("MENU.BPA", ___1a54d0h, "credit1.bpk");
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "credit1.bpk");
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	while(!___5994ch());
 	___3d2bch();
 	___3d154h("credit2.pal");
-	old_bpa_read("MENU.BPA", ___1a54d0h, "credit2.bpk");
-	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a54d0h);
+	old_bpa_read("MENU.BPA", menu_bpa_entry_buf, "credit2.bpk");
+	bpk_decode2(___1a112ch__VESA101_ACTIVESCREEN_PTR, menu_bpa_entry_buf);
 	___12cb8h__VESA101_PRESENTSCREEN();
 	___3d1f0h();
 	while(!___5994ch());

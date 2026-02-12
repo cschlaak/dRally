@@ -56,10 +56,10 @@ void ___3e1c4h(void){
 
         if(fsize != assets[n].size){
                 
-            printf("\nDEATH RALLY ERROR: File %s is not in original form!\n", assets[n].name);
+            printf("\nDEATH RALLY WARNING: File %s is not in original form!\n", assets[n].name);
             printf("Please consult DRHELP.EXE for more information on how to resolve this problem.\n");
-            dRally_System_clean();
-            exit(0x70);
+            //dRally_System_clean();
+            //exit(0x70);
         }
     }
 

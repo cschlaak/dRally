@@ -16,7 +16,7 @@ z_regex*
 *.zip
 *_32b.c
 *.INI
-*.BPA
+*.BPA*
 *.haf
 *.HAF
 *.CFG

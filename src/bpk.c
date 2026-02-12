@@ -102,26 +102,11 @@ static void __bpk_out(__BYTE__ outb){
 	}
 }
 
-
-static __WORD__ __bpk_readcode(void){
-
-	return bitread_w(&br, idbits);
-}
-
 static void ___bpk_resetdictionary(void){
 
 	idbits = 9;
 	idmax = 0x200;
 	id = 0x101;
-}
-
-static void __bpk_checkdictionary(void){
-	
-	if((id++ != 0x101)&&(id >= idmax)&&(idbits != 0xc)){
-	
-		idbits++;
-		idmax <<= 1;
-	}
 }
 			
 static __DWORD__ __bpk_decode4(__DWORD__ size, __DWORD__ offset, __POINTER__ dst, __POINTER__ src){
@@ -140,9 +125,16 @@ static __DWORD__ __bpk_decode4(__DWORD__ size, __DWORD__ offset, __POINTER__ dst
 	EOD = 0;
 	___bpk_resetdictionary();
 
+	// reset just for testing
+	prev_code = 0;
+	int i = 0;
+	for (i = 0; i < 0x1000; i++) {
+		dictionary[i].__0 = 0;
+		dictionary[i].__1 = 0;
+	}
 	while(!EOD){
 
-		code = __bpk_readcode();
+		code = bitread_w(&br, idbits);
 
 		if(code == 0x100) return bytes_out_cnt;
 		if(code == 0x101){
@@ -155,7 +147,10 @@ static __DWORD__ __bpk_decode4(__DWORD__ size, __DWORD__ offset, __POINTER__ dst
 			dictionary[id].__1 = w_tmp&0xff;
 			w_tmp = prev_code = code;
 
+			// compression: a series of bytes is loaded for this single index
+			//printf("---\n");
 			while(w_tmp > 0xff){
+				//printf("id %x, w_tmp %x, _0 %x _1 %x\n", id, w_tmp, dictionary[w_tmp].__0, dictionary[w_tmp].__1);
 
 				__bpk_stack(dictionary[w_tmp].__1);
 				w_tmp = dictionary[w_tmp].__0;
@@ -163,7 +158,14 @@ static __DWORD__ __bpk_decode4(__DWORD__ size, __DWORD__ offset, __POINTER__ dst
 
 			__bpk_stack((dictionary[id].__1 = w_tmp&0xff));
 			__bpk_unstack(&__bpk_out);
-			__bpk_checkdictionary();
+
+			// increase bitwidth
+			// 9 bit for elements 0--512; 10 bit for 512--1024; 11 bit for 1024--2048; 12 bit for 2048--4096
+			if((id++ != 0x101) && (id >= idmax)&&(idbits != 0xc)){
+				idbits++;
+				idmax <<= 1;
+				printf("@%ld id %d idbits %d idmax %d\n", br.position/8, id, idbits, idmax);
+			}
 		}
 	}
 

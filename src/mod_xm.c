@@ -10,7 +10,7 @@ xm_instrument_t * XM_getInstrument(xm_t * xm, int n){
 	xm_ins_p = (xm_instrument_t *)XM_getPattern(xm, xm->patterns);
 
 	n0 = -1;
-	while(++n0 < n){
+	while(++n0 < (__DWORD__)n){
 		
 		xm_smpl_p = (xm_sample_t *)((__POINTER__)xm_ins_p+xm_ins_p->size);
 
@@ -36,7 +36,7 @@ xm_pattern_t * XM_getPattern(xm_t * xm, int n){
 	xm_pat_p = (xm_pattern_t *)((__POINTER__)&xm->headerSize+xm->headerSize);
 
 	n0 = -1;
-	while(++n0 < n) xm_pat_p = (xm_pattern_t *)((__POINTER__)xm_pat_p+xm_pat_p->header_size+xm_pat_p->packed_size);
+	while(++n0 < (__DWORD__)n) xm_pat_p = (xm_pattern_t *)((__POINTER__)xm_pat_p+xm_pat_p->header_size+xm_pat_p->packed_size);
 
 	return xm_pat_p;
 }

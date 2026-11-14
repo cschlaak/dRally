@@ -1,0 +1,51 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "windows",
+      "displayName": "Windows (Visual Studio 2022, x64)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/build/windows",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "windows-asan",
+      "displayName": "Windows, AddressSanitizer (drally/drally-asan.exe)",
+      "inherits": "windows",
+      "binaryDir": "${sourceDir}/build/windows-asan",
+      "cacheVariables": { "DR_ASAN": "ON" }
+    },
+    {
+      "name": "unix",
+      "displayName": "Linux/BSD, Release (drally/drally)",
+      "generator": "Unix Makefiles",
+      "binaryDir": "${sourceDir}/build/unix",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" },
+      "condition": { "type": "notEquals", "lhs": "${hostSystemName}", "rhs": "Windows" }
+    },
+    {
+      "name": "unix-debug",
+      "displayName": "Linux/BSD, Debug (drally/drally-debug)",
+      "inherits": "unix",
+      "binaryDir": "${sourceDir}/build/unix-debug",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+    },
+    {
+      "name": "unix-asan",
+      "displayName": "Linux/BSD, AddressSanitizer (drally/drally-asan)",
+      "inherits": "unix",
+      "binaryDir": "${sourceDir}/build/unix-asan",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "DR_ASAN": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-release", "configurePreset": "windows", "configuration": "Release" },
+    { "name": "windows-debug", "configurePreset": "windows", "configuration": "Debug" },
+    { "name": "windows-asan", "configurePreset": "windows-asan", "configuration": "Debug" },
+    { "name": "unix-release", "configurePreset": "unix", "jobs": 8 },
+    { "name": "unix-debug", "configurePreset": "unix-debug", "jobs": 8 },
+    { "name": "unix-asan", "configurePreset": "unix-asan", "jobs": 8 }
+  ]
+}

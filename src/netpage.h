@@ -10,6 +10,10 @@ typedef struct NetPage {
 	__BYTE__ 	data[0x1000];	// +04
 } NetPage;
 
+extern NetPage * net_recv_page;			// bss.c
+extern NetPage * net_send_page;
+extern NetPage * net_player_recv_pages[4];
+
 __BYTE__ npg_readb(NetPage * npg);
 __BYTE__ npg_peekb(NetPage * npg, int offset);
 void npg_writeb(NetPage * npg, __BYTE__ b);

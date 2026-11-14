@@ -3,11 +3,7 @@
 
 enum {
     MENU_BASES4,
-    MENU_MAXI1F,
-    MENU_TIRE1,
-    MENU_TIRE2,
-    MENU_TIRE3,
-    MENU_TIRE4
+    MENU_MAXI1F
 };
 
 __POINTER__ dRally_Assets_loadRaw(const char *, const char *, int);

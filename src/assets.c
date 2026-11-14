@@ -1,51 +1,40 @@
 #include "drally.h"
+#include "drmemory.h"
+#include "bpk.h"
 #include "assets.h"
 
-    extern __POINTER__ ___1a1e98h;
-    extern __BYTE__ * ___1a1eb8h;
-    extern __POINTER__ ___1a0198h[4];
-    extern __BYTE__ menu_bpa_entry_buf[];
 
-__POINTER__ ___3f71ch__allocateMemory(int);
-void old_bpa_read(const char *, __POINTER__, const char *);
-void bpk_decode2(__POINTER__, __POINTER__);
 
 __POINTER__ dRally_Assets_loadRaw(const char * bpa, const char * name, int size){
 
 	__POINTER__ 	rslt;
 
-	rslt = ___3f71ch__allocateMemory(size);
-	old_bpa_read(bpa, rslt, name);
+	rslt = allocateMemory(size);
+	bpa_read_entry(bpa, rslt, (size_t)size, name);
 
 	return rslt;
 }
 
 __POINTER__ dRally_Assets_loadDecode(const char * bpa, const char * name, int size){
 
-	__POINTER__ 	rslt;
+    __POINTER__ 	rslt, encoded;
+    size_t encoded_size;
 
-    old_bpa_read(bpa, menu_bpa_entry_buf, name);
-	rslt = ___3f71ch__allocateMemory(size);
-	bpk_decode2(rslt, menu_bpa_entry_buf);
+    encoded = bpa_read_entry_alloc(bpa, name, &encoded_size);
+	rslt = allocateMemory(size);
+    bpk_decode2_safe(rslt, (size_t)size, encoded, encoded_size);
+    dRMemory_free(encoded);
 
 	return rslt;
 }
 
-__POINTER__ getAssets(int a){
+__POINTER__ getAssets(int asset_id){
 
-    switch(a){
+    switch(asset_id){
     case MENU_BASES4:
-        return ___1a1e98h;
+        return bpk_bases4;
     case MENU_MAXI1F:
-        return ___1a1eb8h;
-    case MENU_TIRE1:
-        return ___1a0198h[0];
-    case MENU_TIRE2:
-        return ___1a0198h[1];
-    case MENU_TIRE3:
-        return ___1a0198h[2];
-    case MENU_TIRE4:
-        return ___1a0198h[3];
+        return bpk_maxi1f;
     default:
         break;
     }

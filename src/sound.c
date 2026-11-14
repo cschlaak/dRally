@@ -1,72 +1,16 @@
 #include "drally.h"
+#include "sound_internal.h"
 #include "drmemory.h"
 
-#define SAMPLES 			256
 #define VOLUME_MAX 			100
 #define SAMPLELIB_NEW		0
 #define SAMPLELIB_RESAMPLE	1
-
-typedef enum {
-	NO_TRACKER, SCREAM_TRACKER_3, FAST_TRACKER_2
-} TrackerType;
 
 enum pingpong_e {
 	PP_FORWARD,
 	PP_BACKWARD
 };
 
-#pragma pack(1)
-typedef struct sampledata_s {
-	__POINTER__	start_p;
-	__POINTER__ 	end_p;
-	__POINTER__ 	loopstart_p;
-	__POINTER__ 	loopend_p;
-	__BYTE__ 	flags;
-} sampledata_t;
-
-typedef struct samplelib_s {
-	int 			n_samples;
-	int 			n_msx_samples;
-	int 			n_sfx_samples;
-	__POINTER__ 			header_alloc;
-	__POINTER__			data_alloc;
-	__POINTER__ 			write_p;
-	sampledata_t * 	samples;
-	int *			samples_volume;
-	int * 			samples_frequency;
-} samplelib_t;
-
-typedef struct sound_mod_s {
-	int 	type;
-	int 	channels;
-	int 	samples;
-	__POINTER__ 	data;
-	__DWORD__ 	size;
-} sound_mod_t;
-
-typedef struct sound_s {
-	int 			channels;
-	sound_mod_t		msx;
-	sound_mod_t 	sfx;
-} sound_t;
-
-typedef struct music_s {
-    __BYTE__        ch_map[32];
-    __DWORD__ *     c2spd;
-    __POINTER__*     patterns;
-    __BYTE__ *      ch_settings;
-    __BYTE__ *	    orders;
-    __BYTE__ *      panning;
-    __BYTE__ *      volume;
-    __POINTER__      s3m_p;
-    __WORD__        n_patterns;
-    __BYTE__        n_orders;
-    __BYTE__        tempo;
-    __BYTE__        global_volume;
-    __BYTE__        speed;
-} music_t;
-
-extern __BYTE__ * ___68b30h[32];
 __BYTE__ SOUND = 0;
 __BYTE__ SOUND_LOADED = 0;
 __BYTE__ SOUND_PLANES = 0;
@@ -74,24 +18,10 @@ __DWORD__ MASTER_VOLUME = 0x10000;
 __DWORD__ MSX_VOLUME = 0x10000;
 __DWORD__ SFX_VOLUME = 0x10000;
 int SampleRateMultiplier;
-extern int * ___68d34h_R_BFR;
-extern int * ___68d38h_L_BFR;
-extern __BYTE__ (*___68d48h)[0x20];
-extern int (*___68d40h)[0x100];
-extern __POINTER__ ___68d94h_sample_position[];
-extern int ___68e14h[];
-extern __BYTE__ ___68e94h[];
+extern __BYTE__ (*audio_interp_table)[0x20];
+extern int (*audio_vol_table)[0x100];
 
 
-void ___58b20h(int n, ...);
-void ___65788h_updateVolume_cdecl(void);
-void SampleLib_init(__DWORD__, __DWORD__, __BYTE__);
-void ___716fch(sound_mod_t *);
-void ___75840h(sound_mod_t *);
-void ___67bbch(void);
-void ptr_align_d(__POINTER__*, __DWORD__);
-void DO_NOTHING(void);
-__DWORD__ MULSHIFT(__DWORD__, __DWORD__);
 
 
 double s3m_TickSamples;
@@ -100,25 +30,25 @@ void_cb AUDIO_DATA_CB = &DO_NOTHING;
 samplelib_t SampleLib;
 sound_t Sound;
 music_t	Music;
-__WORD__ SOUND_SAMPLERATE = 0x5622;
+__WORD__ SOUND_SAMPLERATE = SOUND_MIX_RATE;
 
-__WORD__ ___688d0h_sample_id[32] = {
+__WORD__ ch_sample_id[32] = {
 	0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff,
 	0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff,
 	0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff,
 	0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff, 0xffff
 };
 
-__DWORD__ ___68bb0h[32] = {
+__DWORD__ ch_global_vol[32] = {
 	0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000,
 	0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000,
 	0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000,
 	0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000, 0x10000
 };
 
-__DWORD__ ___68910h_offset[32] = {0};
-__DWORD__ ___68990h[32] = {0};
-__DWORD__ ___68a10h[32] = {0};
+__DWORD__ ch_sample_offset[32] = {0};
+__DWORD__ ch_note_freq[32] = {0};
+__DWORD__ ch_volume[32] = {0};
 
 
 void DO_NOTHING(void){
@@ -126,48 +56,53 @@ void DO_NOTHING(void){
 	// empty callback
 };
 
-extern SDL_AudioDeviceID audio_dev;
+// DO_NOTHING stops the mixer: when this returns, audio_stream_feed() isn't
+// running any more (it runs under the stream's lock) and won't again until the
+// next cb, so the caller may free what the mixer uses
 void SET_AUDIO_DATA_CB(void_cb cb){ 
 
-	if(cb == &DO_NOTHING){
+	if(audio_stream) SDL_LockAudioStream(audio_stream);
 
-		AUDIO_DATA_CB = cb;
-		if(audio_dev) SDL_PauseAudioDevice(audio_dev, 1);
+	AUDIO_DATA_CB = cb;
+	audio_running = (cb != &DO_NOTHING);
+
+	if(audio_stream){
+
+		if(!audio_running) SDL_ClearAudioStream(audio_stream);
+		SDL_UnlockAudioStream(audio_stream);
+
+		// outside the stream lock: SDL's audio thread takes the device lock first
+		if(audio_running) SDL_ResumeAudioStreamDevice(audio_stream);
+		else SDL_PauseAudioStreamDevice(audio_stream);
 	}
-	else {
-
-		AUDIO_DATA_CB = cb;
-		if(audio_dev) SDL_PauseAudioDevice(audio_dev, 0);
-	}
-
 }
 
-void ___685a4h_createPlanes_cdecl(void){
+void sound_create_planes(void){
 
-	int 	i, j, k, l, m, n, u, v, ___688c8h;
+	int 	n, u, v, vol_scale;
 	
 
 	if(SOUND&&!SOUND_PLANES){
 
-		___688c8h = (24*VOLUME_MAX)/25;		//? 100;
+		vol_scale = (24*VOLUME_MAX)/25;		//? 100;
 		
 		n = -1;
 		while(++n < 0x20){
 
-			___68d94h_sample_position[n] = 0;
-			___68e14h[n] = 0;
-			___68e94h[n] = PP_FORWARD;
+			ch_sample_pos[n] = 0;
+			ch_subsample_pos[n] = 0;
+			ch_play_direction[n] = PP_FORWARD;
 		}
 
 		s3m_TickSamples = 0.0;
 
-		___68d34h_R_BFR = (int *)dRMemory_alloc(SOUND_SAMPLES*sizeof(int));
-		memset(___68d34h_R_BFR, 0, SOUND_SAMPLES*sizeof(int));
+		audio_right_buf = (int *)dRMemory_alloc(SOUND_SAMPLES*sizeof(int));
+		memset(audio_right_buf, 0, SOUND_SAMPLES*sizeof(int));
 
-		___68d38h_L_BFR = (int *)dRMemory_alloc(SOUND_SAMPLES*sizeof(int));
-		memset(___68d38h_L_BFR, 0, SOUND_SAMPLES*sizeof(int));
+		audio_left_buf = (int *)dRMemory_alloc(SOUND_SAMPLES*sizeof(int));
+		memset(audio_left_buf, 0, SOUND_SAMPLES*sizeof(int));
 
-		___68d40h = (int (*)[256])dRMemory_alloc(0x8000*sizeof(int));
+		audio_vol_table = (int (*)[256])dRMemory_alloc(0x8000*sizeof(int));
 
 		// 4*128*256 = 4*32768 (0x20000)
 		// [-128...127]x[1...128]
@@ -177,11 +112,11 @@ void ___685a4h_createPlanes_cdecl(void){
 			u = -1;
 			while(++u < 0x100){
 
-				___68d40h[v][u] = ((u-0x80)*(v+1)*___688c8h) >> 6;
+				audio_vol_table[v][u] = ((u-0x80)*(v+1)*vol_scale) >> 6;
 			}
 		}
 
-		___68d48h = (__BYTE__ (*)[32])dRMemory_alloc(0x3fe0*sizeof(__BYTE__));
+		audio_interp_table = (__BYTE__ (*)[32])dRMemory_alloc(0x3fe0*sizeof(__BYTE__));
 
 		// 1*511*32 = 16352 (0x3fe0)
 		v = -1;
@@ -190,18 +125,20 @@ void ___685a4h_createPlanes_cdecl(void){
 			u = -1;
 			while(++u < 0x20){	// (0, 31) ... 32
 				
-				___68d48h[v][u] = (u*(v-0xff)+0x10)>>5;
+				audio_interp_table[v][u] = (u*(v-0xff)+0x10)>>5;
 			}
 		}
 		// min ... -247
 		// max ... 247
 
+		// the channels' note frequencies are steps per sample at 22050 Hz
+		// (16.16): this scales them to SOUND_SAMPLERATE (0.5 at 44100)
 		SampleRateMultiplier = 0x56220000 / SOUND_SAMPLERATE;
 		SOUND_PLANES = 1;
 	}
 }
 
-void ___65788h_updateVolume_cdecl(void){
+void sound_update_volume(void){
 
 	__DWORD__ 	n, msx_v, sfx_v;
 
@@ -211,12 +148,12 @@ void ___65788h_updateVolume_cdecl(void){
 	n = -1;
 	if(Sound.sfx.data){
 
-		while(++n < Sound.msx.channels) ___68bb0h[n] = msx_v;
-		--n; while(++n < 0x20) ___68bb0h[n] = sfx_v;
+		while(++n < (__DWORD__)Sound.msx.channels) ch_global_vol[n] = msx_v;
+		--n; while(++n < 0x20) ch_global_vol[n] = sfx_v;
 	}
 	else {
 
-		while(++n < 0x20) ___68bb0h[n] = msx_v;
+		while(++n < 0x20) ch_global_vol[n] = msx_v;
 	}
 }
 
@@ -291,22 +228,21 @@ void SampleLib_addSample(__POINTER__ isd_p, __POINTER__ isd_end_p, __POINTER__ i
 	}
 
 	SampleLib.write_p += n_cpy;
-//	ptr_align_d(&SampleLib.write_p, 4);
 
 	SampleLib.n_samples++;
 }
 
-void ___68c42h_cdecl(void){
+void sound_tick(void){
 
 	__DWORD__ 	n;
 
 	n = -1;
 	while(++n < 0x20){
 
-		___688d0h_sample_id[n] = 0xffff;
-		___68910h_offset[n] = 0;
-		___68990h[n] = 0;
-		___68a10h[n] = 0;
-		___68b30h[n] = 0;
+		ch_sample_id[n] = 0xffff;
+		ch_sample_offset[n] = 0;
+		ch_note_freq[n] = 0;
+		ch_volume[n] = 0;
+		ch_sample_ptr[n] = 0;
 	}
 }

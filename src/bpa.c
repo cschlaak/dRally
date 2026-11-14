@@ -1,6 +1,9 @@
 #include "bpa.h"
+#include "watcom106.h"
+#include "drmemory.h"
 
-#pragma pack(1)
+// A .BPA file starts with this table: 255 (obfuscated) names and sizes, then the data.
+#pragma pack(push,1)
 typedef struct bpa_entry_s {
     __BYTE__        name[0xd];
     __DWORD__       size;
@@ -9,6 +12,7 @@ typedef struct bpa_s {
     __DWORD__       n;
     bpa_entry_t     fat[255];
 } bpa_header_t;
+#pragma pack(pop)
 
 struct BPA {
     char            file[32];
@@ -19,19 +23,6 @@ struct BPA {
 
 
 static BPA BPAContext;
-
-static char * strupr_watcom106(char * s){
-
-    char *  p;
-
-    p = s-1;
-    while(++p&&*p){
-
-        if((unsigned char)(*p-0x61) <= 0x19) *p -= 0x20;
-    }
-
-    return s;
-}
 
 static void BPA_decodeEntryName(char * s){
 
@@ -44,20 +35,10 @@ static void BPA_decodeEntryName(char * s){
     }
 }
 
-static void BPA_encodeEntryName(char * s){
-
-    int 	n;
-
-    if(s){
-	
-        n = -1;
-        while(s[++n]&&(n<0xd)) s[n] += 0x75-3*n;
-    }
-}
-
 static int bpa_sanity(BPA * bpa){
 
-    int     ok, n, i;
+    int     ok, i;
+    __DWORD__   n;
     size_t  size;
     size_t  save_position;
 
@@ -81,7 +62,7 @@ static int bpa_sanity(BPA * bpa){
     n = -1;
     if(ok != BPA_FAILED){
 
-        fseek(bpa->fd, save_position, SEEK_SET);
+        fseek(bpa->fd, (long)save_position, SEEK_SET);
 
         while(++n < 255){
 
@@ -131,7 +112,6 @@ static int bpa_sanity(BPA * bpa){
 
     switch(ok){
     case BPA_OK:
-        //printf("[%s] Looks like a valid BPA\n", bpa->file);
         break;
     case BPA_MALFORMED:
         printf("[%s] Looks like a malformed BPA\n", bpa->file);
@@ -146,7 +126,7 @@ static int bpa_sanity(BPA * bpa){
 
 BPA * bpa_open(const char * bpa_fname){
 
-    int     n;
+    __DWORD__   n;
     BPA *   bpa;
 
     bpa = &BPAContext;
@@ -158,10 +138,10 @@ BPA * bpa_open(const char * bpa_fname){
     if((bpa->fd = fopen(bpa_fname, "rb")) != (FILE *)0){
     
         fread(&bpa->header, 1, sizeof(bpa_header_t), bpa->fd);
-        bpa->header.n = SDL_SwapLE32(bpa->header.n);
-        for (int i = 0; i < bpa->header.n; i++)
+        bpa->header.n = SDL_Swap32LE(bpa->header.n);
+        for (__DWORD__ i = 0; i < bpa->header.n; i++)
         {
-            bpa->header.fat[i].size = SDL_SwapLE32(bpa->header.fat[i].size);
+            bpa->header.fat[i].size = SDL_Swap32LE(bpa->header.fat[i].size);
         }
     }
     
@@ -189,44 +169,61 @@ void bpa_read(BPA * bpa, __POINTER__ dst){
 
         if(dst){
             
-            //printf("[%s] Extracting ... %12s [%d]\n", bpa->file, bpa_entry_name(bpa), bpa_entry_size(bpa));
             fread(dst, 1, bpa_entry_size(bpa), bpa->fd);
-/*
-            FILE * fd = fopen(bpa_entry_name(bpa), "wb");
-            fwrite(dst, 1, bpa_entry_size(bpa), fd);
-            fclose(fd);
-*/
         }
         else {
 
-            fseek(bpa->fd, bpa_entry_size(bpa), SEEK_CUR);
+            fseek(bpa->fd, (long)bpa_entry_size(bpa), SEEK_CUR);
         }
 
         bpa->entry++;
     }
 }
 
-void bpa_search(BPA * bpa, const char * bpa_entry){
+__POINTER__ bpa_read_alloc(BPA * bpa, size_t * size){
+    __POINTER__ dst;
 
-    int     n, offset;
+    if((bpa == (BPA *)0)||(bpa->entry == bpa->header.n)) return (__POINTER__)0;
+    *size = bpa_entry_size(bpa);
+    if((dst = dRMemory_alloc(*size)) != (__POINTER__)0) bpa_read(bpa, dst);
+    return dst;
+}
+
+static int bpa_seek_entry(BPA * bpa, const char * bpa_entry, int quiet){
+
+    int     offset;
+    __DWORD__   n;
     char    entry_name[0xd];
 
-    if(bpa != (BPA *)0){
+    if(bpa == (BPA *)0) return 0;
 
-        strupr_watcom106(strcpy(entry_name, bpa_entry));
+    strupr_watcom106(strcpy(entry_name, bpa_entry));
 
-        offset = sizeof(bpa_header_t);
-        n = -1;
-        while((++n < bpa->header.n)&&strcmp(bpa->header.fat[n].name, entry_name)) offset += bpa->header.fat[n].size;
+    offset = sizeof(bpa_header_t);
+    n = -1;
+    while((++n < bpa->header.n)&&strcmp(bpa->header.fat[n].name, entry_name)) offset += bpa->header.fat[n].size;
 
-        bpa->entry = n;
-        fseek(bpa->fd, offset, SEEK_SET);
+    bpa->entry = n;
+    fseek(bpa->fd, offset, SEEK_SET);
 
-        if(n == bpa->header.n){
+    if(n == bpa->header.n){
 
-            printf("[%s] BPA doesn't contain %s!\n", bpa->file, entry_name);
-        }
+        if(!quiet) printf("[%s] BPA doesn't contain %s!\n", bpa->file, entry_name);
+        return 0;
     }
+
+    return 1;
+}
+
+void bpa_search(BPA * bpa, const char * bpa_entry){
+
+    bpa_seek_entry(bpa, bpa_entry, 0);
+}
+
+// bpa_search() for an entry that may be missing: 1 if it's there.
+int bpa_find(BPA * bpa, const char * bpa_entry){
+
+    return bpa_seek_entry(bpa, bpa_entry, 1);
 }
 
 size_t bpa_entry_size(BPA * bpa){
@@ -235,14 +232,6 @@ size_t bpa_entry_size(BPA * bpa){
     if(bpa->entry == bpa->header.n) return 0;
 
     return bpa->header.fat[bpa->entry].size;
-}
-
-const char * bpa_entry_name(BPA * bpa){
-
-    if(bpa == (BPA *)0) return (__POINTER__)0;
-    if(bpa->entry == bpa->header.n) return (__POINTER__)0;
-
-    return bpa->header.fat[bpa->entry].name;
 }
 
 void bpa_close(BPA * bpa){

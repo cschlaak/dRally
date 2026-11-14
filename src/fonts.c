@@ -1,6 +1,6 @@
 #include "drally_fonts.h"
 
-const font_props_t ___185ba9h = {
+const font_props_t font_props_big = {
     .w = 0x20,
     .h = 0x20,
     .props = {
@@ -13,7 +13,7 @@ const font_props_t ___185ba9h = {
     }
 };
 
-const font_props_t ___185c0bh = {
+const font_props_t font_props_small = {
     .w = 0x10,
     .h = 0x10,
     .props = {
@@ -26,7 +26,7 @@ const font_props_t ___185c0bh = {
     }
 };
 
-const font_props_t ___185c6dh = {
+const font_props_t font_props_solid = {
     .w = 0x10,
     .h = 0x0d,
     .props = {
@@ -36,7 +36,7 @@ const font_props_t ___185c6dh = {
     }
 };
 
-const font_props_t ___185c7ah = {
+const font_props_t font_props_medium = {
     .w = 0x09,
     .h = 0x0c,
     .props = {
@@ -48,26 +48,26 @@ const font_props_t ___185c7ah = {
 };
 
 
-static int helper_width(const char * s, const font_props_t * fp){
+static int text_width_from_font_props(const char * text, const font_props_t * font_props){
 
 	int 	n, offset;
 
 	offset = 0;
 	n = -1;
-	while(s[++n]) offset += fp->props[s[n]-0x20];
+    while(text[++n]) offset += font_props->props[text[n]-0x20];
 
 	return offset;
 }
 
-static int c_index(int c){ return ((c &= 0xff) == '$') ? 0 : c-0x2f; }
-static unsigned char c_width(int c){ return ___185c6dh.props[c_index(c)]; }
-static int helper_width_2(const char * s){
+static int c_index(int ch){ return ((ch &= 0xff) == '$') ? 0 : ch-0x2f; }
+static unsigned char text_width_currency_digit(int ch){ return font_props_solid.props[c_index(ch)]; }
+static int text_width_currency_string(const char * text){
 
 	int 	n, offset;
 
 	offset = 0;
 	n = -1;
-	while(s[++n]) offset += c_width(s[n]);
+    while(text[++n]) offset += text_width_currency_digit(text[n]);
 
 	return offset;
 }
@@ -78,16 +78,16 @@ int getTextWidth(int props, const char * s){
 
     switch(props){
     case FONTPROPS01:
-        rslt = helper_width(s, &___185ba9h);
+        rslt = text_width_from_font_props(s, &font_props_big);
         break;
     case FONTPROPS02:
-        rslt = helper_width(s, &___185c0bh);
+        rslt = text_width_from_font_props(s, &font_props_small);
         break;
     case FONTPROPS03:
-        rslt = helper_width(s, &___185c7ah);
+        rslt = text_width_from_font_props(s, &font_props_medium);
         break;
     case FONTPROPS04:
-        rslt = helper_width_2(s);
+        rslt = text_width_currency_string(s);
         break;
     default:
         printf("[dRally.Fonts] Unknown font proportions 0x%02X\n", props);

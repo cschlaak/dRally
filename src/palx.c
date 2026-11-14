@@ -1,50 +1,46 @@
 #include "drally.h"
 
-void dRally_Sound_setMasterVolume(__DWORD__);
-void ___2b318h(void);
-void ___58c60h(void);
-void setIntensity___19eb50h(__DWORD__);
 
 // FADE IN
-void ___3d1f0h(void){
+void palette_fade_in(void){
 
 	int 	i;
 
 	i = 0;
 	while(i < 0x64){
 
-		___58c60h();
-		setIntensity___19eb50h(i);
+		timing_wait_one_frame();
+		setIntensitypalette_active(i);
 		i += 0x4;
 	}
 }
 
 // FADE OUT
-void ___3d2bch(void){
+void palette_fade_out(void){
 
 	int 	i;
 
 	i = 0x64;
 	while(i >= 0){
 
-		___58c60h();
-		setIntensity___19eb50h(i);
+		timing_wait_one_frame();
+		setIntensitypalette_active(i);
 		i -= 0x4;
 	}
 }
 
-void ___3d79ch(void){
+void palette_and_music_fade_out(void){
 	
 	int 	i;
 
-	___2b318h();
+	player_palette_apply();
 
 	i = 100;
 	while(i >= 0){
 
-		___58c60h();
+		timing_wait_one_frame();
 		dRally_Sound_setMasterVolume(655*i);
-		setIntensity___19eb50h(i);
+		setIntensitypalette_active(i);
 		i -= 4;
 	}  
 }

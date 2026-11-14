@@ -18,6 +18,9 @@ typedef struct record_s {
     __DWORD__   sec100;			// +14
 } record_t;
 
+extern hof_entry_t hall_of_fame[10];	// bss.c
+extern record_t race_records[6][18];	// per car, per track
+
 typedef struct config_s {
 	__BYTE__    		soundtype;
 	__BYTE__    		soundirq;
@@ -85,6 +88,9 @@ typedef struct racer_s {
 	__DWORD__ 			rocket_fuel;		// 	+0x64
 	__DWORD__ 			sabotage;			//	+0x68
 } racer_t;
+
+typedef char racer_t_size_check[(sizeof(racer_t) == 0x6c) ? 1 : -1];
+extern racer_t racers_table[20];	// the 20 career racers; in a network game the race slots
 
 typedef struct saved_game_s {
 	__BYTE__ 	key;

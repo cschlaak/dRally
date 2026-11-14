@@ -1,49 +1,39 @@
 #include "drally.h"
+#include "race_loose_assets.h"
+#include "net_transport.h"
 #include "drally_display.h"
+#include <SDL3/SDL_main.h>		// main() -> the platform's entry point (WinMain), once, in this file
 
-#if defined(DR_MULTIPLAYER)
-extern __DWORD__ ___19bd60h;
-void ___623d4h(void);
-#endif
 
-extern void_cb ___2432c8h;
-
-void dRally_Keyboard_init(void);
-void ___60466h(int, int);
-void ___3e720h(void);
-void __VGA3_SETMODE(void);
-void dRally_System_init(void);
-void dRally_Sound_quit(void);
-void dRally_System_clean(void);
-
-static void ___10060h(void){
+static void drally_print_version(void){
 
 	printf("\nDeath Rally *** Full Version 1.1\n");
 }
 
-static void ___100dch(void){
+static void drally_ctrlaltdel_handler(void){
 
 	__VGA3_SETMODE();
-	printf("DEATH RALLY Exit: CTRL+ALT+DEL pressed!\n");
+	printf("DEATH RALLY Exit: window closed or CTRL+ALT+DEL pressed.\n");
 	exit(0x70);
 }
 
 int main(int argc, char * argv[]){
 
+	// --extract-assets [--force]: (re)extract the race graphics into
+	// assets/ and quit -- --force overwrites existing (edited) files
+	if((argc > 1)&&(strcmp(argv[1], "--extract-assets") == 0)) return race_loose_extract_all((argc > 2)&&(strcmp(argv[2], "--force") == 0)) ? 0 : 1;
+
 	dRally_System_init();
-#if defined(DR_LETTERBOX)
-	dRally_Display_init(W_LETTERBOX);
-#else
-	dRally_Display_init(W_SHRINK);
-#endif // DR_LETTERBOX
-	___10060h();
-	___60466h(70, 1);
-	___2432c8h = &___100dch;
+	dRally_Display_init();
+	drally_print_version();
+	system_game_state_set_with_exit_hook(70, 1);
+	ctrlaltdel_handler = &drally_ctrlaltdel_handler;
 	dRally_Keyboard_init();
-	___3e720h();
+	game_init();
 
 #if defined(DR_MULTIPLAYER)
-	if(___19bd60h != 0) ___623d4h();
+	if(MULTIPLAYER_ACTIVE != 0) multiplayer_net_disconnect();
+	net_transport_disconnect();		// tell the relay we left (and stop it, if this game runs it)
 #endif
 
 	dRally_Sound_quit();

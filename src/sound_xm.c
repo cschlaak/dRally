@@ -63,7 +63,7 @@ static __DWORD__ XM_LFT_Frequency(__DWORD__ period){
 	return (0x20*PowTab[pos])>>k;
 }
 
-__DWORD__ ___71b70h_cdecl(__DWORD__ period){
+__DWORD__ sound_xm_period_to_frequency(__DWORD__ period){
 
 	return 0x2d8*XM_LFT_Frequency(period)/0x105;
 }

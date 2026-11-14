@@ -16,6 +16,13 @@ int rand_watcom106(void){
 	return (__seed>>0x10)&0x7fff;
 }
 
+// The generator's state, for code that has to run on a stream of its own
+// (save, srand_watcom106() its own, run, restore).
+unsigned int rand_watcom106_state(void){
+
+    return __seed;
+}
+
 char * strupr_watcom106(char * s){
 
     char *  p;

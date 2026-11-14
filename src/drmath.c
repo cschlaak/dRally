@@ -20,9 +20,9 @@ int dRMath_abspos_i(int val){ return (val>0)?val:0; }
 
 
 double dRMath_sum2squares(double dval1, double dval2){ return dval1*dval1+dval2*dval2; }
-double dRMath_magnitude2(double a, double b){ return dRMath_sqrt(dRMath_sum2squares(a, b)); }
-int dRMath_magnitude2_i(int a, int b){ return (int)dRMath_sqrt((double)dRMath_sum2squares_i(a, b)); }
+double dRMath_magnitude2(double x, double y){ return dRMath_sqrt(dRMath_sum2squares(x, y)); }
+int dRMath_magnitude2_i(int x, int y){ return (int)dRMath_sqrt((double)dRMath_sum2squares_i(x, y)); }
 
 double dRMath_sum3squares(double dval1, double dval2, double dval3){ return dval1*dval1+dval2*dval2+dval3*dval3; }
-double dRMath_magnitude3(double a, double b, double c){ return dRMath_sqrt(dRMath_sum3squares(a, b, c)); }
+double dRMath_magnitude3(double x, double y, double z){ return dRMath_sqrt(dRMath_sum3squares(x, y, z)); }
 #endif // DR_INLINE_MATH

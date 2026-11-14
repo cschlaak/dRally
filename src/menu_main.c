@@ -1,128 +1,40 @@
 #include "drally.h"
+#include "drally_structs_free.h"
 #include "drally_fonts.h"
 #include "drally_structs_fixed.h"
 #include "watcom106.h"
 
-#pragma pack(1)
-typedef struct rgb24_s {
-	__BYTE__ 	r;
-	__BYTE__ 	g;
-	__BYTE__ 	b;
-} rgb24_t;
-
-	extern __DWORD__ ___24cc58h_msx_volume;
-	extern __DWORD__ ___24cc54h_sfx_volume;
-	extern __BYTE__ ___196abch[];
-	extern __BYTE__ ___1a2010h[];
-	extern __DWORD__ ___19bd58h_gamepad;
-	extern __BYTE__ ___196ab8h[];
-	extern __DWORD__ ___196a90h_modem_dialing;
-	extern __BYTE__ ___1a1ef8h[];
-	extern rgb24_t * ___1a0fb8h;
-	extern __POINTER__ ___1a1138h__VESA101_BACKGROUND;
-	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
-	extern __BYTE__ ___1a01e0h[];
-	extern __BYTE__ ___196d84h[];
-	extern __BYTE__ ___185a2ch[];
-	extern __BYTE__ ___196a84h[];
-	extern __POINTER__ ___1a1100h__VESA101h_DefaultScreenBuffer;
-	extern __POINTER__ ___1a10e4h__VESA101h_DefaultScreenBufferA;
-	extern __POINTER__ ___1a1124h__VESA101h_ScreenBufferA;
-	extern __BYTE__ ___1a1ef4h[];
-	extern __BYTE__ ___1866b8h[];
-	extern __BYTE__ ___185b58h[];
-
-void ___596f0h(void);
-void ___606dfh(void);
-void ___3d38ch(void);
-void ___3d890h(void);
-void ___117f4h(void);
-void ___1240ch(void);
-void ___24548h(void);
-void ___2faf0h(void);
-void ___3d2bch(void);
-void ___12940h(void);
-
-void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, const char * sfx_f, __DWORD__ num_ch);
-void dRally_Sound_setMusicVolume(__DWORD__ vol);
-void dRally_Sound_setEffectsVolume(__DWORD__ vol);
-void dRally_Sound_setMasterVolume(__DWORD__ vol);
-__BYTE__ dRally_Sound_setPosition(__DWORD__ pos_n);
-void dRally_Sound_setSampleRate(__DWORD__ freq);
-void dRally_Sound_play(void);
-void dRally_Sound_release(void);
-void dRally_Sound_stop(void);
-__DWORD__ __GET_TIMER_TICKS(void);
-void __VESA101_SETMODE(void);
-__DWORD__ ___12c38h__VESA101_CHECKBANKS(void);
-void __VGA3_SETMODE(void);
-void dRally_System_clean(void);
-void ___605deh_cdecl(__DWORD__, __DWORD__);
-void ___117d4h(void);
-void ___11564h_cdecl(__DWORD__, __DWORD__, __DWORD__);
-void ___135fch(__DWORD__, __DWORD__, __DWORD__, __DWORD__);
-void ___23230h(void);
-void ___13710h(__DWORD__, __DWORD__);
-void ___12cb8h__VESA101_PRESENTSCREEN(void);
-void ___2b318h(void);
-void ___58c60h(void);
-void menu___13a98h(__DWORD__);
-void ___3a7e0h_cdecl(int);
-__DWORD__ ___146c4h_cdecl(__DWORD__);
-void ___13248h_cdecl(__DWORD__, __DWORD__ ,__DWORD__, __DWORD__, __DWORD__);
-void menu___194a8h_2(void);
-void menu___1e888h(void);
-void menu___218b4h(void);
-void menu___22a80h(void);
-void menu___3d4f0h(void);
-void menu___3da48h(void);
-__BYTE__ ___148cch_cdecl(__DWORD__, __DWORD__, __DWORD__, __BOOL__ *);
-
-void dRChatbox_clear(void);
-void dRChatbox_push(const char *, int);
-void setIntensity___19eb50h(__DWORD__);
+static __DWORD__ menu_first_run = 1;
 
 void menu_main(void){
 
     int   			n;
-    __DWORD__   	ebx;
-	racer_t * 		s_6c;
+	racer_t * 		racer_list;
+	racer_t * 		player_racer;
+	int 			player_idx;
 	rgb24_t * 		color;
 	__BOOL__ 		IsMainMenuLoopToBreak, IsBackFromHOF;
 
-
-	s_6c = (racer_t *)___1a01e0h;
+	racer_list = racers_table;
+	player_idx = player_racer_idx;
+	player_racer = &racer_list[player_idx];
 	dRally_Sound_load(1, "MEN-MUS.CMF", 2, "MEN-SAM.CMF", 5);
-	dRally_Sound_setMusicVolume(___24cc58h_msx_volume);
-	dRally_Sound_setEffectsVolume(___24cc54h_sfx_volume);
+	dRally_Sound_setMusicVolume(msx_volume);
+	dRally_Sound_setEffectsVolume(sfx_volume);
 	dRally_Sound_setPosition(0x2d00);
-	dRally_Sound_setSampleRate(0x5622);
+	dRally_Sound_setSampleRate(SOUND_MIX_RATE);
 	dRally_Sound_play();
-	B(___1a2010h+1) = B(___196abch);
-	B(___1a2010h+2) = B(___196abch+1);
-	B(___1a2010h+3) = B(___196abch+2);
-	B(___1a2010h+4) = B(___196abch+3);
-	D(___196ab8h) = 4;
-
-	if((___19bd58h_gamepad == 1)||(___19bd58h_gamepad == 2)){
-
-		___596f0h();
-		strcpy(___1866b8h+0x60e, "Gamepad/Joystick Enabled");
-		B(___185b58h+3*9+3) = 1;
-	}
-	else {
-
-		strcpy(___1866b8h+0x60e, "Gamepad/Joystick Disabled");
-		B(___185b58h+3*9+3) = 0;
-	}
-
-	if(___196a90h_modem_dialing == 0) strcpy(___1866b8h+0xd7a, "Pulse Dialing");  
+	mp_track_list[1] = track_order[0];
+	mp_track_list[2] = track_order[1];
+	mp_track_list[3] = track_order[2];
+	mp_track_list[4] = track_order[3];
+	num_selected_tracks = 4;
 
 	srand_watcom106(__GET_TIMER_TICKS());
-	___606dfh();
+	system_exit_flag_set();
 	__VESA101_SETMODE();
 
-	if(___12c38h__VESA101_CHECKBANKS()){
+	if(VESA101_CHECKBANKS()){
 			
 		__VGA3_SETMODE();
 		printf(	"DEATH RALLY Error: Your VGA-adapter is not fully VESA (VBE 1.0) compliant.\n"
@@ -134,22 +46,22 @@ void menu_main(void){
 		exit(0x70);
 	}
 
-	___605deh_cdecl(60, 0);
-	___117d4h();	// Allocate VESA101 Screen
-	//___3d38ch();	// APOGEE/GT/REMEDY
-	___3d890h();	// Title Screen
-	___117f4h();	// Allocate Assets Memory
-	___1240ch();	// Allocate Assets Memory
-	___24548h();
-	___2faf0h();
-	___3d2bch();	// Fade Out
-	___12940h();	// Fill Palette
+	system_game_state_set(60, 0);
+	menu_vesa_screen_alloc();	// Allocate VESA101 Screen
+	//splash_screens_show();	// APOGEE/GT/REMEDY
+	title_screen_show();	// Title Screen
+	menu_assets_load_common();	// Allocate Assets Memory
+	menu_assets_load_gameplay();	// Allocate Assets Memory
+	career_assets_load();
+	menu_assets_load_race_prep();
+	palette_fade_out();	// Fade Out
+	palette_menu_load();	// Fill Palette
 
-	color = &___1a0fb8h[s_6c[D(___1a1ef8h)].color];
-	___11564h_cdecl(color->r, color->g, color->b);
-	memcpy(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a1138h__VESA101_BACKGROUND, 0x4b000);
-	s_6c[D(___1a1ef8h)].face = 0;
-	memset(s_6c[D(___1a1ef8h)].name, 0, 12);
+	color = &((rgb24_t *)pal_copper)[player_racer->color];
+	palette_gradient_range_set(color->r, color->g, color->b);
+	memcpy(VESA101_ACTIVESCREEN_PTR, VESA101_BACKGROUND, MENU_W*MENU_H);
+	player_racer->face = 0;
+	memset(player_racer->name, 0, 12);
 
 	dRChatbox_clear();
 	dRChatbox_push("           Welcome to Death Rally - Full version 1.1",            1);
@@ -158,88 +70,88 @@ void menu_main(void){
 	dRChatbox_push(" Use arrow keys to change selection and press enter to confirm.", 1);
 	dRChatbox_push("",                                                                1);
 
-	___135fch(0, 371, 639, 109);	// Render Chatbox Delimiters
-	___23230h();					// Render Chatbox Text
+	panel_background_with_bars_draw(0, 371, 639, 109);	// Render Chatbox Delimiters
+	chatbox_render_minimized();					// Render Chatbox Text
 
 	// MAIN MENU LOOP
 	IsMainMenuLoopToBreak = 0;
 	IsBackFromHOF = 0;
 	while(!IsMainMenuLoopToBreak){
 
-		memcpy(___1a112ch__VESA101_ACTIVESCREEN_PTR+0x280*84, ___1a1138h__VESA101_BACKGROUND+0x280*84, 0x280*283);
-		___13710h(0, 1);
+		memcpy(VESA101_ACTIVESCREEN_PTR+MENU_XY(0, 84), VESA101_BACKGROUND+MENU_XY(0, 84), MENU_W*283);
+		menu_box_draw(0, 1);
 
-		if(D(___196d84h)||D(___185a2ch)){
+		if(menu_first_run||return_from_underground){
 			
-			if(D(___196a84h) == 0){
+			if(multiplayer_in_game == 0){
 
-				___12cb8h__VESA101_PRESENTSCREEN();
-				___2b318h();
+				VESA101_PRESENTSCREEN();
+				player_palette_apply();
 
 				n = -1;
 				while(++n < 0x32){
 
-					___58c60h();
-					if(n%2) menu___13a98h(0);	// SPINNING TIRE ICON
-					setIntensity___19eb50h(2*n);
+					timing_wait_one_frame();
+					if(n%2) menu_tire_icon_spin_update(0);	// SPINNING TIRE ICON
+					setIntensitypalette_active(2*n);
 				}
 
-				D(___196d84h) = 0;
+				menu_first_run = 0;
 
-				if(D(___185a2ch)){
+				if(return_from_underground){
 
-					D(___185a2ch) = 0;
-					memcpy(___1a1100h__VESA101h_DefaultScreenBuffer, ___1a1124h__VESA101h_ScreenBufferA, 0x4b000);
-					___1a112ch__VESA101_ACTIVESCREEN_PTR = ___1a1100h__VESA101h_DefaultScreenBuffer;
-					___1a1124h__VESA101h_ScreenBufferA = ___1a10e4h__VESA101h_DefaultScreenBufferA;
+					return_from_underground = 0;
+					memcpy(VESA101_DefaultScreenBuffer, VESA101_ScreenBufferA, 0x4b000);
+					VESA101_ACTIVESCREEN_PTR = VESA101_DefaultScreenBuffer;
+					VESA101_ScreenBufferA = VESA101_DefaultScreenBufferA;
 				}
 			}
 		}
 
 		if(IsBackFromHOF != 0){
 
-			if(D(___196a84h) == 0){
+			if(multiplayer_in_game == 0){
 
-				___1a112ch__VESA101_ACTIVESCREEN_PTR = ___1a1100h__VESA101h_DefaultScreenBuffer;
-				___3a7e0h_cdecl(-1);
+				VESA101_ACTIVESCREEN_PTR = VESA101_DefaultScreenBuffer;
+				screen_transition_narrow(-1);
 				dRally_Sound_stop();
 				dRally_Sound_play();
-				dRally_Sound_setPosition(D(___1a1ef4h));
+				dRally_Sound_setPosition(sound_pos_cache);
 				dRally_Sound_setMasterVolume(0x10000);
 				IsBackFromHOF = 0;
 			}
 		}
 
-		if(D(___196a84h) == 0) ___12cb8h__VESA101_PRESENTSCREEN();
+		if(multiplayer_in_game == 0) VESA101_PRESENTSCREEN();
 
-		switch(___146c4h_cdecl(0)+1){
+		switch(menu_selection_loop_run(0)+1){
 		case 0:
-			menu___1e888h();
+			menu_race_network_show();
 			break;
 		case 1: // START RACING
-			menu___194a8h_2();
+			menu_start_racing_show();
 			break;
 		case 2:	// MULTIPLAYER
-			menu___1e888h();
+			menu_race_network_show();
 			break;
 		case 3:	// CONFIGURE
-			menu___218b4h();
+			menu_configure_show();
 			break;
 		case 4: // HALL OF FAME
-			menu___22a80h();
+			menu_hall_of_fame_show();
 			IsBackFromHOF = 1;
 			break;
 		case 5: // CREDITS
-			menu___3d4f0h();
+			menu_credits_sequence_run();
 			break;
 		case 6: // SHOW PREVIEW
-			menu___3da48h();
+			menu_attract_mode_run();
 			break;
-		case 7: // EXIT TO DOS
-			___13710h(0, 0);
-			___13248h_cdecl(170, 200, 300, 80, 1);
-			___12e78h_v3(___1a1108h___185c0bh, "Are you sure?", 253, 208);
-			___148cch_cdecl(180, 238, 1, &IsMainMenuLoopToBreak);
+		case 7: // EXIT
+			menu_box_draw(0, 0);
+			ui_dialog_frame_draw(170, 200, 300, 80, 1);
+			font_print_at_xy(FONT_SMA3A, "Are you sure?", 253, 208);
+			menu_yes_no_prompt_run(180, 238, 1, &IsMainMenuLoopToBreak);
 			break;
 		default:
 			break;

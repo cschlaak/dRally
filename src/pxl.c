@@ -2,53 +2,53 @@
 
 void pxlCopy(pxl_2D * dst, pxl_2D * src, pxl_Flags flags){
 
-	int 	i, j;
-	__BYTE__ 	px;
+	int 	x_idx, y_idx;
+	__BYTE__ 	pixel_byte;
 
 	switch(flags){
 	case PXL_ENTIRE:
-		j = -1;
-		while(++j < src->dimension.height){
+		y_idx = -1;
+		while(++y_idx < src->dimension.height){
 
-			i = -1;
-			while(++i < src->dimension.width){
+			x_idx = -1;
+			while(++x_idx < src->dimension.width){
 				
-				B(dst->data+dst->dimension.width*(dst->position.y+j)+dst->position.x+i) = B(src->data+src->dimension.width*(src->position.y+j)+src->position.x+i);
+				dst->data[dst->dimension.width*(dst->position.y+y_idx)+dst->position.x+x_idx] = src->data[src->dimension.width*(src->position.y+y_idx)+src->position.x+x_idx];
 			}
 		}
 		break;
 	case PXL_ENTIRE|PXL_CHROMA:
-		j = -1;
-		while(++j < src->dimension.height){
+		y_idx = -1;
+		while(++y_idx < src->dimension.height){
 
-			i = -1;
-			while(++i < src->dimension.width){
+			x_idx = -1;
+			while(++x_idx < src->dimension.width){
 
-				px = B(src->data+src->dimension.width*(src->position.y+j)+src->position.x+i);
-				if(px != src->chroma) B(dst->data+dst->dimension.width*(dst->position.y+j)+dst->position.x+i) = px;
+				pixel_byte = src->data[src->dimension.width*(src->position.y+y_idx)+src->position.x+x_idx];
+				if(pixel_byte != src->chroma) dst->data[dst->dimension.width*(dst->position.y+y_idx)+dst->position.x+x_idx] = pixel_byte;
 			}
 		}
 		break;
 	case PXL_RECTANGLE:
-		j = -1;
-		while(++j < src->view.height){
+		y_idx = -1;
+		while(++y_idx < src->view.height){
 
-			i = -1;
-			while(++i < src->view.width){
+			x_idx = -1;
+			while(++x_idx < src->view.width){
 				
-				B(dst->data+dst->dimension.width*(dst->position.y+j)+dst->position.x+i) = B(src->data+src->dimension.width*(src->position.y+j)+src->position.x+i);
+				dst->data[dst->dimension.width*(dst->position.y+y_idx)+dst->position.x+x_idx] = src->data[src->dimension.width*(src->position.y+y_idx)+src->position.x+x_idx];
 			}
 		}
 		break;
 	case PXL_RECTANGLE|PXL_CHROMA:
-		j = -1;
-		while(++j < src->view.height){
+		y_idx = -1;
+		while(++y_idx < src->view.height){
 
-			i = -1;
-			while(++i < src->view.width){
+			x_idx = -1;
+			while(++x_idx < src->view.width){
 				
-				px = B(src->data+src->dimension.width*(src->position.y+j)+src->position.x+i);
-				if(px != src->chroma) B(dst->data+dst->dimension.width*(dst->position.y+j)+dst->position.x+i) = px;
+				pixel_byte = src->data[src->dimension.width*(src->position.y+y_idx)+src->position.x+x_idx];
+				if(pixel_byte != src->chroma) dst->data[dst->dimension.width*(dst->position.y+y_idx)+dst->position.x+x_idx] = pixel_byte;
 			}
 		}
 		break;

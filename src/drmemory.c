@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "drally.h"
 #include "drmemory.h"
 
 
@@ -27,22 +28,21 @@ typedef struct AllocEntry {
 
 #define MEM_REGISTRY_SIZE   0x10000
 
-static AllocBase ___24ccb0h;
+static AllocBase mem_alloc_base;
 
-void ___58b20h(unsigned int err_n, ...);
 
 __POINTER__ dRMemory_alloc(size_t size){
 
     __POINTER__          alloc;
-    __DWORD__           alloc_dos, n;
+    __DWORD__           n;
     AllocEntry *    ptr;
 
-    ptr = (AllocEntry *)___24ccb0h.linear;
+    ptr = (AllocEntry *)mem_alloc_base.linear;
 
     n = 0;
     while(ptr[n].type&&(n < (MEM_REGISTRY_SIZE/sizeof(AllocEntry)))) n++;
 
-    if(n == (MEM_REGISTRY_SIZE/sizeof(AllocEntry))) ___58b20h(0xd);
+    if(n == (MEM_REGISTRY_SIZE/sizeof(AllocEntry))) esp_fatal_error(0xd);
 
     if(size >= 0x100000){
 
@@ -53,7 +53,7 @@ __POINTER__ dRMemory_alloc(size_t size){
     if((alloc = malloc(size)) != (__POINTER__)0){
 
         ptr[n].linear = alloc;
-        ptr[n].nbytes = size;
+        ptr[n].nbytes = (__DWORD__)size;
         ptr[n].type = DOS4G_MEMORY;
     }
 
@@ -65,16 +65,16 @@ void dRMemory_free(__POINTER__ mem){
     __DWORD__           n;
     AllocEntry *    ptr;
 
-    ptr = (AllocEntry *)___24ccb0h.linear;
+    ptr = (AllocEntry *)mem_alloc_base.linear;
 
     n = 0;
     while((n < (MEM_REGISTRY_SIZE/sizeof(AllocEntry)))&&(mem != ptr[n].linear)) n++;
 
-    if(n == (MEM_REGISTRY_SIZE/sizeof(AllocEntry))) ___58b20h(0xe);
+    if(n == (MEM_REGISTRY_SIZE/sizeof(AllocEntry))) esp_fatal_error(0xe);
 
     switch(ptr[n].type){
     case NO_MEMORY:
-        ___58b20h(0xe);
+        esp_fatal_error(0xe);
         break;
     case DOS4G_MEMORY:
         free(ptr[n].linear);
@@ -87,36 +87,10 @@ void dRMemory_free(__POINTER__ mem){
 }
 
 __POINTER__ dRMemory_resize(__POINTER__ mem, size_t size){
-/*
-    __DWORD__           n;
-    AllocEntry *    ptr;
-    __POINTER__          new_mem;
 
-    ptr = ___24ccb0h.linear;
-
-    n = 0;
-    while((mem != ptr[n].linear)&&(n < (MEM_REGISTRY_SIZE/sizeof(AllocEntry)))) n++;
-
-    if(n == (MEM_REGISTRY_SIZE/sizeof(AllocEntry))) ___58b20h(0xf);
-
-    switch(ptr[n].type){
-    case NO_MEMORY:
-        ___58b20h(0xf);
-        break;
-    case DOS4G_MEMORY:
-        new_mem = realloc(ptr[n].linear, size);
-        if(new_mem == 0) ___58b20h(0xf);
-        ptr[n].linear = new_mem;
-        break;
-    default:
-        break;
-    }
-
-    ptr[n].nbytes = size;
-
-    return ptr[n].linear;
-*/
-
+    // Deliberately keeps the block as it is: the callers shrink-to-fit and most ignore the
+    // result, so a realloc() that moved the block would leave them with a dangling pointer.
+    (void)size;
     return mem;
 }
 
@@ -133,12 +107,12 @@ void dRally_Memory_init(void){
 
     alloc = malloc(size);
 
-    if(alloc == 0) ___58b20h(4);
+    if(alloc == 0) esp_fatal_error(4);
     
-    ___24ccb0h.linear = alloc;
-    ___24ccb0h.nbytes = size;
+    mem_alloc_base.linear = alloc;
+    mem_alloc_base.nbytes = (__DWORD__)size;
 
-    memset(___24ccb0h.linear, 0, size);
+    memset(mem_alloc_base.linear, 0, size);
 }
 
 void dRally_Memory_clean(void){
@@ -147,7 +121,7 @@ void dRally_Memory_clean(void){
     AllocEntry *    ptr;
 
 
-    if((ptr = (AllocEntry *)___24ccb0h.linear) != (AllocEntry *)0){    
+    if((ptr = (AllocEntry *)mem_alloc_base.linear) != (AllocEntry *)0){    
 
         n = 0;
         while(n < (MEM_REGISTRY_SIZE/sizeof(AllocEntry))){
@@ -156,7 +130,7 @@ void dRally_Memory_clean(void){
             n++;
         }
 
-        free(___24ccb0h.linear);
-        memset(&___24ccb0h, 0, sizeof(AllocBase));
+        free(mem_alloc_base.linear);
+        memset(&mem_alloc_base, 0, sizeof(AllocBase));
     }
 }

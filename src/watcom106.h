@@ -4,6 +4,7 @@
 
 void srand_watcom106(unsigned int seed);
 int rand_watcom106(void);
+unsigned int rand_watcom106_state(void);
 char * strupr_watcom106(char * s);
 char * strlwr_watcom106(char * s);
 char * utoa_watcom106(int value, char * str, int radix);

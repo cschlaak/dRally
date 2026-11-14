@@ -1,16 +1,11 @@
 #include "drally.h"
-
-#pragma pack(1)
-typedef struct s3m_position_s {
-    __BYTE__    Order;
-    __BYTE__    Row;
-} s3m_position_t;
+#include "sound_internal.h"
 
 s3m_position_t S3M_Position = {0, 0};
 s3m_position_t S3M_NewPosition = {0, 0};
 int S3M_UpdatePosition = 0;
 
-__DWORD__ ___71a44h_cdecl(void){    // getPosition
+__DWORD__ sound_s3m_get_position(void){    // getPosition
 
 	__DWORD__ 	rslt;
 
@@ -26,12 +21,12 @@ __DWORD__ ___71a44h_cdecl(void){    // getPosition
 	return 0xffffffff;
 }
 
-__BYTE__ ___71a88h_cdecl(__DWORD__ eax){    // setPosition
+__BYTE__ sound_s3m_set_position(__DWORD__ position){    // setPosition
 
-    if((S3M_UpdatePosition = !(eax == 0xffffffff))){
+    if((S3M_UpdatePosition = !(position == 0xffffffff))){
 
-	    S3M_NewPosition.Order = eax>>8;
-        S3M_NewPosition.Row = eax;
+	    S3M_NewPosition.Order = position>>8;
+        S3M_NewPosition.Row = position;
     }
 
 	return 1;

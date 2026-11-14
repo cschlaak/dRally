@@ -1,12 +1,11 @@
 #include "drally.h"
 #include "drally_keyboard.h"
 
-extern void_cb ___2432c8h;
 
 __BYTE__ LAST_KEY;
 __BYTE__ LAST_CHAR;
 __BYTE__ kmap[256];
-__BYTE__ dR_Scancodes[SDL_NUM_SCANCODES];
+__BYTE__ dR_Scancodes[SDL_SCANCODE_COUNT];
 
 static const __BYTE__ lower[] = {
     0x00,0x1b,'1','2','3','4','5','6','7','8','9','0','-','=',0x08,0x09,
@@ -155,19 +154,67 @@ void dRally_Keyboard_init(void){
     dR_Scancodes[SDL_SCANCODE_DELETE]         = DR_SCAN_DELETE;
 }
 
-void dRally_Keyboard_make(SDL_Scancode code){
+// Which keys the keyboard and the gamepads (gamepad.c: a count, as several pad
+// inputs can press one key) hold: a key is up in kmap[] once neither does.
+static __BYTE__ held_by_keyboard[0x100];
+static __BYTE__ held_by_pad[0x100];
 
-    kmap[LAST_KEY = dR_Scancodes[code]] = 1;
-    LAST_CHAR = (kmap[DR_SCAN_LSHIFT]|kmap[DR_SCAN_RSHIFT]) ? upper[LAST_KEY] : lower[LAST_KEY];
+// The character a key types, for text (names, chat): the keyboard layout's, so
+// a German or French keyboard types what its keys say -- if it is one of the
+// printable ASCII characters the game's fonts have; another (ä, é, ...) types
+// nothing. Keys that aren't characters (Enter, Backspace, Escape, the cursor
+// keys, the keypad) keep the original's codes from lower[]/upper[].
+static __BYTE__ key_char(SDL_Scancode code, SDL_Keymod mod, __BYTE__ key){
+
+    SDL_Keycode     c;
+
+    c = SDL_GetKeyFromScancode(code, mod, false);
+
+    if(!(c&SDLK_SCANCODE_MASK)&&(c >= 0x20)){
+
+        return (c < 0x7f) ? (__BYTE__)c : 0;
+    }
+
+    return (kmap[DR_SCAN_LSHIFT]|kmap[DR_SCAN_RSHIFT]) ? upper[key] : lower[key];
+}
+
+void dRally_Keyboard_make(SDL_Scancode code, SDL_Keymod mod){
+
+    __BYTE__    key;
+
+    key = dR_Scancodes[code];
+    held_by_keyboard[key] = 1;
+    kmap[LAST_KEY = key] = 1;
+    LAST_CHAR = key_char(code, mod, key);
 
     if((kmap[DR_SCAN_LCTRL]|kmap[DR_SCAN_RCTRL])
         &&(kmap[DR_SCAN_LALT]|kmap[DR_SCAN_RALT])
-        &&(kmap[DR_SCAN_DELETE]|kmap[DR_SCAN_KP_PERIOD])) ___2432c8h();
+        &&(kmap[DR_SCAN_DELETE]|kmap[DR_SCAN_KP_PERIOD])) ctrlaltdel_handler();
 }
 
 void dRally_Keyboard_break(SDL_Scancode code){
 
-    kmap[dR_Scancodes[code]] = 0;
+    __BYTE__    key;
+
+    key = dR_Scancodes[code];
+    held_by_keyboard[key] = 0;
+    if(!held_by_pad[key]) kmap[key] = 0;
+    LAST_KEY = 0;
+}
+
+// A gamepad pressing / releasing one of the game's keys (gamepad.c), as if
+// typed on a US keyboard.
+void dRally_Keyboard_padMake(__BYTE__ key){
+
+    held_by_pad[key]++;
+    kmap[LAST_KEY = key] = 1;
+    LAST_CHAR = lower[key];
+}
+
+void dRally_Keyboard_padBreak(__BYTE__ key){
+
+    if(held_by_pad[key]) held_by_pad[key]--;
+    if(!held_by_pad[key]&&!held_by_keyboard[key]) kmap[key] = 0;
     LAST_KEY = 0;
 }
 

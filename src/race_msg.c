@@ -1,9 +1,6 @@
 #include "drally.h"
 #include "drenums.h"
 
-	extern __POINTER__ GEN_MES_BPK;
-    extern __POINTER__ CPY_GEN_MES_BPK;
-    extern __BYTE__ ___1d7810h[];
 
 static const char * MSG_GAME_PAUSED[9] = {
 	[0] = "                                ",
@@ -90,29 +87,17 @@ static const char * MSG_WELCOME[9] = {
 };
 
 // GAME PAUSED BACKGROUND
-static void race___477d4h(void){
+static void race_message_overflow_handler(void){
 
-	memcpy(CPY_GEN_MES_BPK, GEN_MES_BPK, 0x3c90);
+	memcpy(CPY_GEN_MES_BPK, GEN_MES_BPK, RS2(0x3c90));
 }
 
-static void race___47808h(__DWORD__ A1, __DWORD__ A2, const char * A3){
+// Draws one line of 6x6 (classic) text into the native (RS_X(204) x RS_Y(76))
+// message box copy, with the native font -- positions are the original's
+// classic ones, scaled.
+static void race_msg_line_draw(__DWORD__ col_offset, __DWORD__ row_index, const char * text){
 
-	__BYTE__ 	px;
-	int 		i, j, n;
-
-	n = -1;
-	while(A3[++n]){
-
-		j = -1;
-		while(++j < 6){
-
-			i = -1;
-			while(++i < 6){
-
-				if((px = read_b(___1d7810h+0x24*(A3[n]-0x20)+6*j+i)) != 0) write_b(CPY_GEN_MES_BPK+0xcc*(j+8*A2+6)+6*(A1+n+1)+i, px);
-			}
-		}
-	}
+	race_text6x6_draw(CPY_GEN_MES_BPK+RS_X(0xcc)*RS_Y(8*row_index+6)+RS_X(6*(col_offset+1)), RS_X(0xcc), text);
 }
 
 static void printmsg(const char * msg[]){
@@ -120,12 +105,12 @@ static void printmsg(const char * msg[]){
 	int 	n;
 
 	n = -1;
-	while(++n < 9) race___47808h(0, n, msg[n]);
+	while(++n < 9) race_msg_line_draw(0, n, msg[n]);
 }
 
 void race_msg(int msg_no){
 
-	race___477d4h();	// GAME PAUSED BACKGROUND
+	race_message_overflow_handler();	// GAME PAUSED BACKGROUND
 
     switch(msg_no){
     case E_GAME_PAUSED:

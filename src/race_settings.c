@@ -1,36 +1,36 @@
 #include "drally.h"
 #include "drally_race.h"
 
-    extern __BYTE__ ___196db0h[];
-    extern __BYTE__ ___196db4h[];
-    extern __BYTE__ ___196da0h[];
-    extern __BYTE__ ___196da4h[];
-    extern __BYTE__ ___196da8h[];
+static __DWORD__ race_setting_music = 1;
+static __DWORD__ race_setting_narrow = 1;
+static __DWORD__ race_setting_sfx = 1;
+static __DWORD__ race_setting_shadows = 1;
+static __DWORD__ race_setting_textures = 1;
 
-static void __setSettings(int v, int b){
 
-    switch(v){
-    case RACE_NOTWIDE:      D(___196da8h) = b;  break;
-    case RACE_MSX:          D(___196da0h) = b;  break;
-    case RACE_SFX:          D(___196da4h) = b;  break;
-    case RACE_TEXTURES:     D(___196db0h) = b;  break;
-    case RACE_SHADOWS:      D(___196db4h) = b;  break;
-    default:                                    break;
+static void __setSettings(int setting_type, int is_enabled){
+
+    switch(setting_type){
+    case RACE_NOTWIDE:      race_setting_narrow = is_enabled;  break;
+    case RACE_MSX:          race_setting_music = is_enabled;  break;
+    case RACE_SFX:          race_setting_sfx = is_enabled;  break;
+    case RACE_TEXTURES:     race_setting_textures = is_enabled;  break;
+    case RACE_SHADOWS:      race_setting_shadows = is_enabled;  break;
+    default:                                             break;
     }
 }
 
-int dRally_Race_getSettings(int v){
+int dRally_Race_getSettings(int setting_type){
 
-    switch(v){
-    case RACE_NOTWIDE:      return D(___196da8h);
-    case RACE_MSX:          return D(___196da0h);
-    case RACE_SFX:          return D(___196da4h);
-    case RACE_TEXTURES:     return D(___196db0h);
-    case RACE_SHADOWS:      return D(___196db4h);
+    switch(setting_type){
+    case RACE_NOTWIDE:      return race_setting_narrow;
+    case RACE_MSX:          return race_setting_music;
+    case RACE_SFX:          return race_setting_sfx;
+    case RACE_TEXTURES:     return race_setting_textures;
+    case RACE_SHADOWS:      return race_setting_shadows;
     default:                return 0;
     }
 }
 
-void dRally_Race_setSettings(int v)     { __setSettings(v, 1); }
-void dRally_Race_unsetSettings(int v)   { __setSettings(v, 0); }
-void dRally_Race_toggleSettings(int v)  { __setSettings(v, !dRally_Race_getSettings(v)); }
+void dRally_Race_setSettings(int setting_type)     { __setSettings(setting_type, 1); }
+void dRally_Race_toggleSettings(int setting_type)  { __setSettings(setting_type, !dRally_Race_getSettings(setting_type)); }

@@ -1,390 +1,302 @@
 #include "drally.h"
+#include "drally_structs_free.h"
 #include "drally_fonts.h"
 #include "drally_keyboard.h"
 #include "drally_structs_fixed.h"
 
-#pragma pack(1)
-typedef struct x655_s {
-	__DWORD__ 	r;
-	__DWORD__ 	g;
-	__DWORD__ 	b;
-} x655_t;
 
-	extern x655_t ___19eb50h[0x100];
+static void continue_prompt_anim_update(void){
 
-	extern __BYTE__ ___1a1ef8h[];
-	extern __BYTE__ ___1a01e0h[];
-#if defined(DR_MULTIPLAYER)
-	extern __DWORD__ ___19bd60h;
-#endif // DR_MULTIPLAYER
-	extern __BYTE__ ___1a0a50h[];
-	extern __DWORD__ ___1865fch[];
-	extern __POINTER__ ___1a1ea0h;
-	extern __BYTE__ ___1a1ee8h[];
-	extern __POINTER__ ___1a112ch__VESA101_ACTIVESCREEN_PTR;
-	extern __BYTE__ ___1a1ef4h[];
-	extern __BYTE__ ___1a1ef0h[];
-	extern __BYTE__ ___185a40h[];
-	extern __BYTE__ ___185a20h[];
-	extern __BYTE__ ___185a38h_delay[];
-	extern __BYTE__ ___185a28h[];
-	extern __POINTER__ ___1a1138h__VESA101_BACKGROUND;
-	extern __POINTER__ ___1a1124h__VESA101h_ScreenBufferA;
-	extern __BYTE__ ___196a84h[];
-	extern __BYTE__ ___185a34h[];
-	extern __BYTE__ ___185a2ch[];
-
-void ___2a608h_cdecl(const char *);
-void ___23230h(void);
-void ___12cb8h__VESA101_PRESENTSCREEN(void);
-void ___281d0h_cdecl(__DWORD__, __DWORD__, __DWORD__, __DWORD__);
-void ___2ddc8h(void);
-void ___135fch(__DWORD__, __DWORD__, __DWORD__, __DWORD__);
-__DWORD__ ___2a6a8h(void);
-void ___2d294h(void);
-void ___2d728h(void);
-void ___2d898h(void);
-void ___2da10h(void);
-void ___2db88h(void);
-__BYTE__ ___5994ch(void);
-#if defined(DR_MULTIPLAYER)
-void ___23758h(void);
-#endif // DR_MULTIPLAYER
-void ___2deb0h(void);
-void ___2df34h(void);
-void ___2dfd0h(void);
-void ___2e1b0h(void);
-void underground___2e350h(void);
-void ___27f80h_cdecl(__DWORD__, __DWORD__, __DWORD__, __DWORD__);
-void ___1716ch(void);
-void ___13bd4h_cdecl(__DWORD__, __DWORD__);
-void ___17324h(void);
-void ___2ab50h(void);
-void ___2ed2ch(void);
-void __DISPLAY_SET_PALETTE_COLOR(__DWORD__ b, __DWORD__ g, __DWORD__ r, __DWORD__ n);
-__DWORD__ dRally_Sound_getPosition(void);
-__BYTE__ dRally_Sound_setPosition(__DWORD__ pos_n);
-void ___1398ch__VESA101_PRESENTRECTANGLE(__DWORD__ offset, __POINTER__ src, __DWORD__ w, __DWORD__ h);
-void ___259e0h_cdecl(int dx, int dy, int aFrameIdx, __POINTER__ aEncoded, int * aOffsets);
-void ___2b318h(void);
-void ___58c60h(void);
-void dRally_Sound_setMasterVolume(__DWORD__ vol);
-
-static __BYTE__ helper_color(__DWORD__ eax, __DWORD__ edx){
-
-	eax = edx / 0x10000 * eax;
-	eax += 0x8000;
-	eax = (int)eax>>0x10;
-
-	return eax&0xff;
-}
-
-static void helper_palette(x655_t * p, int val, int cmin, int cmax){
-
-	int 	n, rr, gg, bb;
-
-	n = cmin-1;
-	while(++n < cmax){
-
-		rr = helper_color(p[n].r, val);
-		gg = helper_color(p[n].g, val);
-		bb = helper_color(p[n].b, val);
-
-		__DISPLAY_SET_PALETTE_COLOR(bb, gg, rr, n);
-	}
-}
-
-static void helper_continue_anim(void){
-
-	___259e0h_cdecl(0x1b0, 0x10d, D(___1a1ee8h), ___1a1ea0h, ___1865fch);
-	___1398ch__VESA101_PRESENTRECTANGLE(0x2a230, ___1a112ch__VESA101_ACTIVESCREEN_PTR+0x2a230, 0x60, 0x40);
-	D(___1a1ee8h)++;
+	frame96_blit(0x1b0, 0x10d, shop_car_anim_frame, bpk_contani);
+	VESA101_PRESENTRECTANGLE(MENU_XY(432, 269), VESA101_ACTIVESCREEN_PTR+MENU_XY(432, 269), 0x60, 0x40);
+	shop_car_anim_frame++;
 	
-	if((int)D(___1a1ee8h) > 0x16) D(___1a1ee8h) = 0;
+	if((int)shop_car_anim_frame > 0x16) shop_car_anim_frame = 0;
 }
 
 // ___2ee78h
 void underground_main(void){
 
-	__DWORD__ 	rr, gg, bb, nn;
-	__DWORD__ 	eax, ebx, ecx, edx, edi, esi, ebp;
-	__BYTE__ 	__esp[0x20+0x20];
-	__BYTE__ * 	esp = __esp+0x20;
-	int 		IsToBreak;
-	int 		i, n;
-	racer_t * 	s_6c;
+	__DWORD__ 	quick_io_result;
+	int 		should_exit_market;
+	int 		leader_points, n;
+	racer_t * 	racer_list;
+	racer_t * 	player_racer;
+	int 		player_idx;
 
 
-	s_6c = (racer_t *)___1a01e0h;
+	racer_list = racers_table;
+	player_idx = player_racer_idx;
+	player_racer = &racer_list[player_idx];
 
 #if defined(DR_MULTIPLAYER)
-	if(___19bd60h == 0){
+	if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
-		i = 0;
+		leader_points = 0;
 		n = -1;
 		while(++n < 0x14){
 
-			if((i < (int)s_6c[n].points)&&(n != D(___1a1ef8h))) i = s_6c[n].points;
+			if((leader_points < (int)racer_list[n].points)&&(n != player_idx)) leader_points = racer_list[n].points;
 		}
 
-		if(i < (int)s_6c[D(___1a1ef8h)].points) D(___1a0a50h+0xc) = 0;
+		if(leader_points < (int)player_racer->points) market_item_available[3] = 0;
 #if defined(DR_MULTIPLAYER)
 	}
 #endif // DR_MULTIPLAYER
 
-	___2b318h();
+	player_palette_apply();
 
 	n = -1;
 	while(++n < 0x33){
 
-		___58c60h();
+		timing_wait_one_frame();
 		dRally_Sound_setMasterVolume(0x51e*(50-n));
 
-		if(n%2) helper_continue_anim();
+		if(n%2) continue_prompt_anim_update();
 
-		helper_palette(___19eb50h, 0x20000*(50-n), 0, 0x60);
-		helper_palette(___19eb50h, 0x20000*(50-n), 0x80, 0x100);
+		palette_scaled_set(palette_active, 0, 0x60, 0x20000*(50-n));
+		palette_scaled_set(palette_active, 0x80, 0x100, 0x20000*(50-n));
 	}
 
-	D(___1a1ef4h) = dRally_Sound_getPosition()&0xff00;
+	sound_pos_cache = dRally_Sound_getPosition()&0xff00;
 	dRally_Sound_setPosition(0x3100);
-	D(___1a1ef0h) = 5;
-	___2ed2ch();
+	market_active_tab = 5;
+	market_screen_background_draw();
 
-	if(D(___185a40h) == 0){
+	if(underground_market_open == 0){
 		
-		___27f80h_cdecl(426, 243, 108, 114);
+		ui_copper_frame_draw(426, 243, 108, 114);
 	}
 	else {
 	
-		___1716ch();
+		underground_market_intro_panel();
 	}
 
-	___12cb8h__VESA101_PRESENTSCREEN();
-	___2b318h();
+	VESA101_PRESENTSCREEN();
+	player_palette_apply();
 
 	n = -1;
 	while(++n < 0x33){
 
-		___58c60h();
+		timing_wait_one_frame();
 		dRally_Sound_setMasterVolume(0x51e*n);
 
 		if(n%2){
 
-			if(D(___185a40h) == 0){
+			if(underground_market_open == 0){
 				
-				helper_continue_anim();
+				continue_prompt_anim_update();
 			}
 			else {
 			
-				___13bd4h_cdecl(164, 321);
+				cursor_animate_present(164, 321);
 			}
 		}
 
-		helper_palette(___19eb50h, 0x20000*n, 0, 0x60);
-		helper_palette(___19eb50h, 0x20000*n, 0x80, 0x100);
+		palette_scaled_set(palette_active, 0, 0x60, 0x20000*n);
+		palette_scaled_set(palette_active, 0x80, 0x100, 0x20000*n);
 	}
 
-	if(D(___185a40h) != 0){
+	if(underground_market_open != 0){
 
-		___17324h();
-		D(___185a40h) = 0;
-		___2ed2ch();
-		___27f80h_cdecl(426, 243, 108, 114);
-		___12cb8h__VESA101_PRESENTSCREEN();
+		input_wait_for_continue();
+		underground_market_open = 0;
+		market_screen_background_draw();
+		ui_copper_frame_draw(426, 243, 108, 114);
+		VESA101_PRESENTSCREEN();
 	}
 
-	IsToBreak = 0;
-	while((IsToBreak == 0)&&(D(___185a20h) == 0)){
+	should_exit_market = 0;
+	while((should_exit_market == 0)&&(exit_to_next_screen == 0)){
 
-		___2ab50h();
-		___2ab50h();
+		frame_tasks_and_multiplayer_poll();
+		frame_tasks_and_multiplayer_poll();
 		
-		if((int)D(___185a38h_delay) > 0) D(___185a38h_delay)--;
+		if((int)shop_anim_delay > 0) shop_anim_delay--;
 
-		switch(D(___1a1ef0h)){
+		switch(market_active_tab){
 		case 0:
-			if(D(___185a38h_delay) == 1){
+			if(shop_anim_delay == 1){
 			
-				___2d294h();
-				___12cb8h__VESA101_PRESENTSCREEN();
+				market_loanshark_panel_draw();
+				VESA101_PRESENTSCREEN();
 			}
 			break;
 		case 1:
-			if(D(___185a38h_delay) == 1){
+			if(shop_anim_delay == 1){
 			
-				___2d728h();
-				___12cb8h__VESA101_PRESENTSCREEN();
+				market_item_panel_draw(MARKET_MINES);
+				VESA101_PRESENTSCREEN();
 			}
 			break;
 		case 2:
-			if(D(___185a38h_delay) == 1){
+			if(shop_anim_delay == 1){
 			
-				___2d898h();
-				___12cb8h__VESA101_PRESENTSCREEN();
+				market_item_panel_draw(MARKET_SPIKED_BUMPERS);
+				VESA101_PRESENTSCREEN();
 			}
 			break;
 		case 3:
-			if(D(___185a38h_delay) == 1){
+			if(shop_anim_delay == 1){
 			
-				___2da10h();
-				___12cb8h__VESA101_PRESENTSCREEN();
+				market_item_panel_draw(MARKET_ROCKET_FUEL);
+				VESA101_PRESENTSCREEN();
 			}
 			break;
 		case 4:
-			if(D(___185a38h_delay) == 1){
+			if(shop_anim_delay == 1){
 
-				___2db88h();
-				___12cb8h__VESA101_PRESENTSCREEN();
+				market_sabotage_panel_draw();
+				VESA101_PRESENTSCREEN();
 			}
 			break;
 		case 5:
-			helper_continue_anim();
+			continue_prompt_anim_update();
 			break;
 		default:
 			break;
 		}
 
-		switch(___5994ch()){
+		switch(input_poll_key()){
 		case DR_SCAN_ESCAPE:
-			IsToBreak = -1;
-			D(___185a28h) = 1;
+			should_exit_market = -1;
+			sound_restore_flag = 1;
 			break;
 		case DR_SCAN_ENTER:
 		case DR_SCAN_KP_ENTER:
-			underground___2e350h();
+			underground_market_action_handle();
 			break;
 		case DR_SCAN_F1:
 #if defined(DR_MULTIPLAYER)
-			if(___19bd60h != 0) ___23758h();
+			if(MULTIPLAYER_ACTIVE != 0) chatbox_window_refresh();
 #endif // DR_MULTIPLAYER
 			break;
 		case DR_SCAN_KP_8:
 		case DR_SCAN_UP:
-			___2deb0h();
+			market_select_loanshark_tab();
 			break;
 		case DR_SCAN_KP_4:
 		case DR_SCAN_LEFT:
-			___2dfd0h();
+			market_navigate_left();
 			break;
 		case DR_SCAN_KP_6:
 		case DR_SCAN_RIGHT:
-			___2e1b0h();
+			market_navigate_right();
 			break;
 		case DR_SCAN_KP_2:
 		case DR_SCAN_DOWN:
-			___2df34h();
+			market_select_mines_tab();
 			break;
 		default:
 			break;
 		}
 
-		ebp = ___2a6a8h();
+		quick_io_result = savegame_quick_io();
 
-		if((int)ebp > 0){
+		if((int)quick_io_result > 0){
 		
-			memcpy(___1a112ch__VESA101_ACTIVESCREEN_PTR+0xf000, ___1a1138h__VESA101_BACKGROUND+0xf000, 0x29b80);
-			___2ed2ch();
-			___2b318h();
+			memcpy(VESA101_ACTIVESCREEN_PTR+MENU_XY(0, 96), VESA101_BACKGROUND+MENU_XY(0, 96), MENU_W*267);
+			market_screen_background_draw();
+			player_palette_apply();
 
-			helper_palette(___19eb50h, 0x640000, 0x20, 0x100);
+			palette_scaled_set(palette_active, 0x20, 0x100, 0x640000);
 
-			___281d0h_cdecl(426, 243, 108, 114);
-			___281d0h_cdecl(10, 115, 108, 114);
-			___281d0h_cdecl(10, 243, 108, 114);
-			___281d0h_cdecl(114, 243, 108, 114);
-			___281d0h_cdecl(218, 243, 108, 114);
-			___281d0h_cdecl(322, 243, 108, 114);
+			ui_copper_frame_clear(426, 243, 108, 114);
+			ui_copper_frame_clear(10, 115, 108, 114);
+			ui_copper_frame_clear(10, 243, 108, 114);
+			ui_copper_frame_clear(114, 243, 108, 114);
+			ui_copper_frame_clear(218, 243, 108, 114);
+			ui_copper_frame_clear(322, 243, 108, 114);
 
-			switch(D(___1a1ef0h)){
+			switch(market_active_tab){
 			case 0:
-				___27f80h_cdecl(10, 115, 108, 114);
-				___2d294h();
+				ui_copper_frame_draw(10, 115, 108, 114);
+				market_loanshark_panel_draw();
 				break;
 			case 1:
-				___27f80h_cdecl(10, 243, 108, 114);
-				___2d728h();
+				ui_copper_frame_draw(10, 243, 108, 114);
+				market_item_panel_draw(MARKET_MINES);
 				break;
 			case 2:
-				___27f80h_cdecl(114, 243, 108, 114);
-				___2d898h();
+				ui_copper_frame_draw(114, 243, 108, 114);
+				market_item_panel_draw(MARKET_SPIKED_BUMPERS);
 				break;
 			case 3:
-				___27f80h_cdecl(218, 243, 108, 114);
-				___2da10h();
+				ui_copper_frame_draw(218, 243, 108, 114);
+				market_item_panel_draw(MARKET_ROCKET_FUEL);
 				break;
 			case 4:
-				___27f80h_cdecl(322, 243, 108, 114);
-				___2db88h();
+				ui_copper_frame_draw(322, 243, 108, 114);
+				market_sabotage_panel_draw();
 				break;
 			case 5:
-				___27f80h_cdecl(426, 243, 108, 114);
-				___2ddc8h();
+				ui_copper_frame_draw(426, 243, 108, 114);
+				market_continue_panel_draw();
 				break;
 			default:
 				break;
 			}
 
-			___135fch(0, 371, 639, 109);
+			panel_background_with_bars_draw(0, 371, 639, 109);
 
 #if defined(DR_MULTIPLAYER)
-			if(___19bd60h != 0){
+			if(MULTIPLAYER_ACTIVE != 0){
 
-				___12e78h_v3(___1a10fch___185c0bh, "press   to enter chat mode", 35, 365);
-				___12e78h_v3(___1a1108h___185c0bh, "F1", 89, 365);
+				font_print_at_xy(FONT_SMA3B, "press   to enter chat mode", 35, 365);
+				font_print_at_xy(FONT_SMA3A, "F1", 89, 365);
 			}
 #endif // DR_MULTIPLAYER
 
-			___23230h();
-			___12cb8h__VESA101_PRESENTSCREEN();
-			memcpy(___1a1124h__VESA101h_ScreenBufferA, ___1a112ch__VESA101_ACTIVESCREEN_PTR, 0x4b000);
+			chatbox_render_minimized();
+			VESA101_PRESENTSCREEN();
+			memcpy(VESA101_ScreenBufferA, VESA101_ACTIVESCREEN_PTR, MENU_W*MENU_H);
 			
-			switch(ebp){
-			case 1:	___2a608h_cdecl("Game Saved.");
+			switch(quick_io_result){
+			case 1:	message_box_wait_for_key("Game Saved.");
 				break;
-			case 2:	___2a608h_cdecl("Game Loaded.");
+			case 2:	message_box_wait_for_key("Game Loaded.");
 				break;
-			case 3:	___2a608h_cdecl("Game not found.");
+			case 3:	message_box_wait_for_key("Game not found.");
 				break;
 			default:
 				break;
 			}
 
-			memcpy(___1a112ch__VESA101_ACTIVESCREEN_PTR, ___1a1124h__VESA101h_ScreenBufferA, 0x4b000);
-			___12cb8h__VESA101_PRESENTSCREEN();
+			memcpy(VESA101_ACTIVESCREEN_PTR, VESA101_ScreenBufferA, MENU_W*MENU_H);
+			VESA101_PRESENTSCREEN();
 		}
 
 #if defined(DR_MULTIPLAYER)
-		if((___19bd60h != 0)&&(D(___196a84h) != 0)) IsToBreak = -1;
+		if((MULTIPLAYER_ACTIVE != 0)&&(multiplayer_in_game != 0)) should_exit_market = -1;
 #endif // DR_MULTIPLAYER
 	}
 
-	D(___185a20h) = 1;
+	exit_to_next_screen = 1;
 
-	if(D(___196a84h) == 0){
+	if(multiplayer_in_game == 0){
 		
-		if(D(___185a2ch) == 0){
+		if(return_from_underground == 0){
 
-			___2b318h();
+			player_palette_apply();
 
 			n = -1;
 			while(++n < 0x33){
 
-				___58c60h();
+				timing_wait_one_frame();
 
-				if(IsToBreak == -1){
+				if(should_exit_market == -1){
 
-					if((n%2)&&(D(___1a1ef0h) == 5)) helper_continue_anim();
+					if((n%2)&&(market_active_tab == 5)) continue_prompt_anim_update();
 					dRally_Sound_setMasterVolume(0x51e*(50-n));
 				}
 
-				helper_palette(___19eb50h, 0x20000*(50-n), 0, 0x60);
-				helper_palette(___19eb50h, 0x20000*(50-n), 0x80, 0x100);
+				palette_scaled_set(palette_active, 0, 0x60, 0x20000*(50-n));
+				palette_scaled_set(palette_active, 0x80, 0x100, 0x20000*(50-n));
 			}
 		}
 	}
 	else {
 
-		D(___185a34h) = 1;
+		network_game_started = 1;
 	}
 }

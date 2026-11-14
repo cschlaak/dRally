@@ -1,150 +1,19 @@
 #include "drally.h"
+#include "watcom106.h"
 #include "drally_keyboard.h"
 #include "drally_race.h"
 #include "drenums.h"
 #include "drmath.h"
 #include "sfx.h"
 #include "drally_structs_free.h"
+#include "multiplayer_cpu.h"
+#include "gamepad.h"
 
-#if defined(DR_MULTIPLAYER)
-	extern __DWORD__ ___19bd60h;
-#endif // DR_MULTIPLAYER
+static __DWORD__ slowdown_warning_active = 0;
+static __DWORD__ tab_key_held;
 
-	extern __DWORD__ MY_CAR_IDX;
-	extern int NUM_OF_CARS;
-	extern int TRX_WIDTH;
-	extern __POINTER__ TRX_IMA;
-	extern __POINTER__ BACKBUFFER;
-	extern __BYTE__ ___243d08h[];
-	extern __BYTE__ ___243d0ch[];
-	extern __BYTE__ ___1de580h[];
-	extern __BYTE__ ___24387ch[];
-	extern __BYTE__ ___243880h[];
-	extern __BYTE__ ___243318h[];
-	extern __BYTE__ ___243cd8h[];
-	extern __BYTE__ ___243878h[];
-	extern void_cb ___2432c8h;
-	extern char ___19bd64h[16];
-	extern __DWORD__ ___24cc58h_msx_volume;
-	extern __DWORD__ ___24cc54h_sfx_volume;
-	extern __BYTE__ ___196dach[];
-	extern __BYTE__ ___243ca0h[];
-	extern __BYTE__ ___243cdch[];
-	extern __BYTE__ ___243cb8h[];
-	extern __BYTE__ ___243cd4h[];
-	extern __BYTE__ SUPERGLOBAL___243cd0h[];
-	extern __BYTE__ ___243ce0h[];
-	extern __BYTE__ ___1e6ed0h[];
-	extern __BYTE__ ___196df0h[];
-	extern __BYTE__ ___243334h[];
-	extern __BYTE__ ___243c60h[];
-	extern __BYTE__ ___2438cch[];
-	extern __BYTE__ ___2438d4h[];
-	extern __BYTE__ ___196ddch[];
-	extern __BYTE__ ___196de0h[];
-	extern __BYTE__ ___196df8h[];
-	extern __BYTE__ ___2438c8h[];
-	extern __BYTE__ kmap[];
-	extern __BYTE__ ___243d00h[];
-	extern int TRX_VIEWPORT_TL_X;
-	extern int TRX_VIEWPORT_TL_Y;
-	extern int CURRENT_VIEWPORT_W;
-	extern int CURRENT_VIEWPORT_X;
-	extern __BYTE__ ___196dd4h[];
-	extern __BYTE__ ___243d14h[];
-	extern __BYTE__ * VGA13_ACTIVESCREEN;
-	extern int CURRENT_VIEWPORT_CENTER_X;
-	extern __BYTE__ ___1de7d0h[];
-	extern __BYTE__ ___196dd8h[];
-	extern __DWORD__ ___243d44h;
 
-#if defined(DR_MULTIPLAYER)
-void race___44304h(void);
-void race___44a78h(void);
-void race___47ed8h(__DWORD__);
-#endif // DR_MULTIPLAYER
-
-void race___400ech(void);
-void race___46a10h(void);
-void race___45d3ch(void);
-void race___560d8h(void);
-void race___454ach(void);
-void __VGA13_PRESENTSCREEN__(void);
-__DWORD__ __GET_FRAME_COUNTER(void);
-void race___4207ch(void);
-void race___40f48h(void);
-void race___40db4h(void);
-void race___42218h(void);
-void race___56594h(void);
-void race___51eb4h(void);
-void race___50ba4h(void);
-void race___53464h(void);
-void race___53310h(void);
-void race___51204h(void);
-void race___50a48h(void);
-void race___4f170h(void);
-void race___51ce0h(void);
-void race___4f300h(void);
-void race___50ef4h(void);
-void race___52d7ch(void);
-void race___4f030h(void);
-void race___4ee9ch(void);
-void race___46738h__VGA13_PRESENTCLEARSCREEN(void);
-void race___478c8h(__DWORD__);
-void race___48458h(void);
-void race___49390h(void);
-void race___4c21ch(void);
-void race___56170h(void);
-void race___55ae0h(void);
-void race___54668h(void);
-int rand_watcom106(void);
-void race___4ff50h(void);
-void race___526ach(void);
-void race___514d8h(void);
-void race___4dcach(void);
-void race___4c434h(void);
-void race___4b62ch(int);
-void race___5209ch(void);
-void race___563ach(void);
-void race___405bch(void);
-void race___496b0h(void);
-void race___4af3ch(void);
-void race___45a24h(void);
-void race___3f970h(void);
-void race___49a34h(void);
-void race___40164h(void);
-void ___60705h(void_cb);
-void race___49bd4h(void);
-void race___492f4h(void);
-void dRally_Sound_stop(void);
-void dRally_Sound_release(void);
-void ___606dfh(void);
-void ___605deh_cdecl(__DWORD__, __DWORD__);
-void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, const char * sfx_f, __DWORD__ num_ch);
-void dRally_Sound_setMasterVolume(__DWORD__ vol);
-void dRally_Sound_setMusicVolume(__DWORD__ vol);
-void dRally_Sound_setEffectsVolume(__DWORD__ vol);
-void dRally_Sound_setSampleRate(__DWORD__ freq);
-void dRally_Sound_play(void);
-void dRally_Sound_pushEffect(__BYTE__ channel, __BYTE__ n, __DWORD__ unk, __DWORD__ a0, __DWORD__ a1, __DWORD__ a2);
-__BYTE__ dRally_Sound_setPosition(__DWORD__ pos_n);
-void race___52ac4h(void);
-void dRally_Sound_freeEffectChannel(__BYTE__ ch_num);
-void dRally_Sound_adjustEffect(__BYTE__ channel, __DWORD__ vol, __DWORD__ freq, __DWORD__ balance);
-__DWORD__ dRally_Sound_getPosition(void);
-void ___60719h(void);
-void ___61418h(__DWORD__);
-void srand_watcom106(__DWORD__);
-void race___4539ch(void);
-void race___42824h(void);
-void race___4a25ch(void);
-void race___4a6b4h(void);
-void race___4083ch(void);
-void race___4adach(void);
-void race___4580ch(void);
-void __VGA13_SETMODE(void);
-
-static void helper01(void (*cb)(int)){
+static void for_each_car(void (*cb)(int)){
 
 	int 	n;
 
@@ -152,7 +21,7 @@ static void helper01(void (*cb)(int)){
 	while(++n < NUM_OF_CARS) cb(n);
 }
 
-static __WORD__ helper22(const char * cp){
+static __WORD__ track_music_offset_get(const char * cp){
 
 	if(!strcmp(cp, "TR0")) return 0x1e00;
 	if(!strcmp(cp, "TR1")) return 0x3700;
@@ -168,7 +37,7 @@ static __WORD__ helper22(const char * cp){
 	return 0;
 }
 
-static void helper_freeEffectChannels(void){
+static void race_effect_channels_release(void){
 	
 	int 	n;
 
@@ -176,664 +45,884 @@ static void helper_freeEffectChannels(void){
 	while(++n < 0xe) dRally_Sound_freeEffectChannel(n+1);
 }
 
-static __WORD__ helper33(void){
+static __WORD__ race_music_pause_and_reposition(void){
 
-	__DWORD__ 	ecx, ecxx;
+	__DWORD__ 	music_pos, restart_pos;
 
-	helper_freeEffectChannels();
-	ecx = dRally_Sound_getPosition()&0xff00;
-	if((ecxx = helper22(___19bd64h)) != 0) dRally_Sound_setPosition(ecxx);
+	race_effect_channels_release();
+	music_pos = dRally_Sound_getPosition()&0xff00;
+	if((restart_pos = track_music_offset_get(track_name)) != 0) dRally_Sound_setPosition(restart_pos);
 	dRally_Sound_setMasterVolume(0x8000);
 
-	return ecx;
+	return music_pos;
 }
 
-static void race___4b62ch_helper(int n){
+// Extra local players (the host's second player in a network race, race_prepare_to_race.c): true if car_index
+// is any of the local humans sharing this keyboard (player 1, or one of the
+// up to 3 extra local players in EXTRA_LOCAL_PLAYER_CAR_IDX).
+static int car_is_local_human(int car_index){
 
-	//D(___243c60h) = n;
+	int n;
 
-	if(D(___243ce0h) != 0){
+	if(MY_CAR_IDX == car_index) return 1;
 
-		race___4b62ch(n);
+	n = -1;
+	while(++n < 3) if(EXTRA_LOCAL_PLAYER_CAR_IDX[n] == car_index) return 1;
+
+	return 0;
+}
+
+static void ai_controls_update_for_car(int car_index){
+
+
+	if(ai_assist_enabled != 0){
+
+		race_ai_control(car_index);
 	}
 	else {
 #if defined(DR_MULTIPLAYER)
-		if(___19bd60h == 0){
+		if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
-			if(MY_CAR_IDX != n) race___4b62ch(n);
+			if(!car_is_local_human(car_index)) race_ai_control(car_index);
 #if defined(DR_MULTIPLAYER)
+		}
+		else {
+
+			// a CPU car: the host drives it, the others get it as a remote car
+			// (the host's second player: its keys, race_input_capture.c)
+			if(multiplayer_cpu_driven_here(car_index)) multiplayer_cpu_ai_control(car_index);
 		}
 #endif // DR_MULTIPLAYER
 	}
 }
 
-static void race___4c434h_helper(int n){ D(___243c60h) = n; race___4c434h(); }
-static void race___514d8h_helper(int n){ D(___243c60h) = n; race___514d8h(); }
-static void race___52ac4h_helper(int n){ D(___243c60h) = n; race___52ac4h(); }
-static void race___526ach_helper(int n){ D(___243c60h) = n; race___526ach(); }
-static void race___4ff50h_helper(int n){ D(___243c60h) = n; race___4ff50h(); }
+static void physics_step_for_car(int car_index){ current_car_idx = car_index; race_physics_engine(); }
+static void mines_logic_step_for_car(int car_index){ current_car_idx = car_index; race_mines_logic(); }
+static void collision_step_for_car(int car_index){ current_car_idx = car_index; race_spectator_collisions(); }
+static void car_render_prepare_for_car(int car_index){ current_car_idx = car_index; race_pickups_logic(); }
+static void machine_gun_logic_step_for_car(int car_index){ current_car_idx = car_index; race_machine_gun_logic(); }
 
-// ___56774h
-void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racers
+// Race start: the cars, the track and its assets, the race view and its sound.
+static void race_setup(int MyIndex, int NumCars){
 
-	__DWORD__ 	eax, ebx, ecx, edx;
-	__BYTE__ 	esp[0x1c];
-	int 	i, j, n, bool_tmp, k, m, c, frames;
-	struct_35e_t *	s_35e;
-	struct_94_t * 	s_94;
-	struct_54_t *	s_54;
+	char 		music_file[0x1c];
+	int 		n, single_player;
 
-
-
-	s_54 = (struct_54_t *)___1de7d0h;
-	s_94 = (struct_94_t *)___1de580h;
-	s_35e = (struct_35e_t *)___1e6ed0h;
 	MY_CAR_IDX = MyIndex;
+	CAMERA_FOLLOW_CAR_IDX = MyIndex;	// race_viewport_camera_follow.c takes over from here (leader-follow in local multiplayer)
 	NUM_OF_CARS = NumCars;
-	race___3f970h();
-	race___49a34h();
+	race_racer_parameters_init();
+	race_runtime_state_reset();
 
 #if defined(DR_MULTIPLAYER)
-	if(___19bd60h != 0){
-			
-		D(___243d08h) = 0;
-		D(___243d0ch) = 0;
+	if(MULTIPLAYER_ACTIVE != 0){
+
+		// every machine seeds the shared random stream the same: from the cars' colours
+		ctrl_buf_idx = 0;
+		race_sync_counter = 0;
 
 		n = -1;
 		while(++n < NUM_OF_CARS){
 
-			D(___243d0ch) += s_94[n].__38;
-			D(___243d0ch) += s_94[n].__3c;
-			D(___243d0ch) += s_94[n].__40;
-			D(___243d08h) += 1;
+			race_sync_counter += car_params[n].ColorR;
+			race_sync_counter += car_params[n].ColorG;
+			race_sync_counter += car_params[n].ColorB;
+			ctrl_buf_idx += 1;
 		}
 
-		srand_watcom106(D(___243d0ch));
-		D(___24387ch) = 0;
-		D(___243880h) = 1;
-		D(___243318h) = 0;
-		D(___243cd8h) = 0;
-		D(___243878h) = 0;
+		srand_watcom106(race_sync_counter);
+		race_running_flag = 0;
+		mp_recv_ready = 1;
+		mp_race_end_flag = 0;
+		mp_race_state = 0;
+		mp_next_send_tick = 0;
 	}
 #endif // DR_MULTIPLAYER
 
-	___60705h(&race___40164h);
-	race___49bd4h();
+	system_exit_callback_set(&race_input_capture);
+	race_track_info_load();
 	race_alloc();
-	race___4539ch();
-	___2432c8h = &race___492f4h;
-	race___42824h();
-	race___4a25ch();
-	race___405bch();
-	race___4a6b4h();
-	race___4083ch();
-	race___4adach();
-	race___4580ch();
+	race_trig_lookup_init();
+	ctrlaltdel_handler = &race_emergency_exit_handler;
+	race_assets_load();
+	race_racers_state_init();
+	race_left_panel_init();
+	race_tree_texture_shading();
+	race_finish_flag_init();
+	race_texture_triangle_map();
+	race_fadeout_audio_palette();
 	dRally_Sound_stop();
 	dRally_Sound_release();
-	___606dfh();
-	__VGA13_SETMODE();
+	system_exit_flag_set();
+	__RACE_VGA13_SETMODE();
 
-	bool_tmp = 1;
+	single_player = 1;
 #if defined(DR_MULTIPLAYER)
-	if(___19bd60h != 0) bool_tmp = 0;
+	if(MULTIPLAYER_ACTIVE != 0) single_player = 0;
 #endif // DR_MULTIPLAYER
 
-	___605deh_cdecl(0x46, bool_tmp);
-	dRally_Sound_load(1, strcat(strcpy(esp, ___19bd64h), "-MUS.CMF"), 2, "GEN-EFE.CMF", 0xe);
+	system_game_state_set(0x46, single_player);
+	dRally_Sound_load(1, strcat(strcpy(music_file, track_name), "-MUS.CMF"), 2, "GEN-EFE.CMF", 0xe);
 	dRally_Sound_setMasterVolume(0);
-	dRally_Sound_setMusicVolume(___24cc58h_msx_volume);
-	dRally_Sound_setEffectsVolume(___24cc54h_sfx_volume);
-	dRally_Sound_setSampleRate(0x5622);
+	dRally_Sound_setMusicVolume(msx_volume);
+	dRally_Sound_setEffectsVolume(sfx_volume);
+	dRally_Sound_setSampleRate(SOUND_MIX_RATE);
 	dRally_Sound_play();
 	dRally_Sound_setMasterVolume(0);
 	if(!dRally_Race_getSettings(RACE_MSX)) dRally_Sound_setMusicVolume(0);
 	if(!dRally_Race_getSettings(RACE_SFX)) dRally_Sound_setEffectsVolume(0);
-	race___45a24h();
-	if(D(___196dach) != 0) race___4af3ch();
-	race___496b0h();
-	race___405bch();
-	race___49a34h();
-	dRally_Sound_pushEffect(1, (s_94[MY_CAR_IDX].__0&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
+	race_info_palette_zero_and_load();
+	if(track_is_reversed != 0) race_reverse_track_mode();
+	race_local_players_teleport_init();	// the local players' paths for the teleport back into view
+	race_pickup_init();
+	race_left_panel_init();
+	race_runtime_state_reset();
+	race_view_update();
+	dRally_Sound_pushEffect(1, (car_params[CAMERA_FOLLOW_CAR_IDX].Car&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
 	resetCounter(1);
-	D(___243ca0h) = 0;
-	D(___243cdch) = 0;
-	D(___243cb8h) = 0;
-	D(___243cd4h) = 0;
+	lap_prev_ticks = 0;
+	lap_display_timer = 0;
+	lap_record_ticks = 0;
+	lap_best_ticks = 0;
 	resetCounter(5);
 	resetCounter(2);
-	D(SUPERGLOBAL___243cd0h) = 0;
+	race_input_send_active = 0;
+}
+
+// The start of a frame: the ticks queued since the last one (counter 5), the lap notice, network input.
+static void race_frame_begin(void){
+
+	int 	n;
+
+	resetCounter(4);
+	setCounter(5, getCounter(2));
+	resetCounter(2);
+	racers[MY_CAR_IDX].ActionFlags_r = racers[MY_CAR_IDX].ActionFlags_i;
+
+	n = -1;
+	while(++n < 3) if(EXTRA_LOCAL_PLAYER_CAR_IDX[n] >= 0) racers[EXTRA_LOCAL_PLAYER_CAR_IDX[n]].ActionFlags_r = racers[EXTRA_LOCAL_PLAYER_CAR_IDX[n]].ActionFlags_i;
+
+	if((int)lap_notification_timer > 0){
+
+		lap_notification_timer -= frame_tick_delta;
+
+		if((int)lap_notification_timer <= 0){
+
+			dRally_Sound_pushEffect(2, SFX_LAP_RECORD, 0, 0x10000, 0x50000, 0x8000);
+			lap_notification_timer = 0;
+		}
+	}
+
+#if defined(DR_MULTIPLAYER)
+	if((MULTIPLAYER_ACTIVE != 0)&&(race_running_flag != 0)) race_multiplayer_state_receive();
+#endif // DR_MULTIPLAYER
+}
+
+// The local humans' captured inputs (their ActionFlags ring) into Ctrls[], one per queued tick.
+static void race_controls_replay(void){
+
+	__DWORD__ 	replayed;
+	int 		p, car_idx;
+
+	ctrl_buf_idx = 0;
+
+	if((int)getCounter(5) <= 0) return;
 
 	while(1){
 
-		resetCounter(4);
-		setCounter(5, getCounter(2));
-		resetCounter(2);
-		s_35e[MY_CAR_IDX].__a4 = s_35e[MY_CAR_IDX].ActionFlags_i;
+		racers[MY_CAR_IDX].ActionFlags_r--;
+		if((int)racers[MY_CAR_IDX].ActionFlags_r < 0) racers[MY_CAR_IDX].ActionFlags_r = 0xf;
+		ctrl_buf_idx++;
+		racers[MY_CAR_IDX].Ctrls[getCounter(5)-ctrl_buf_idx] = racers[MY_CAR_IDX].ActionFlags[racers[MY_CAR_IDX].ActionFlags_r];
+		if((int)ctrl_buf_idx >= (int)getCounter(5)) break;
+	}
 
-		if((int)D(___196df0h) > 0){
+	// Extra local players (the host's second player in a network race, race_prepare_to_race.c): each
+	// extra local player's inputs are captured into their own
+	// racers[...].ActionFlags ring buffer by
+	// race_input_capture_extra_player(), exactly like player 1's above --
+	// but nothing else ever drains that ring buffer into Ctrls[] (the
+	// array race_physics_engine.c/race_ai_control.c actually read) for
+	// any car except MY_CAR_IDX. Without this, an extra player's car sits
+	// with a permanently-zeroed Ctrls[] and never moves, even though
+	// ActionFlags is being captured correctly every frame.
+	p = -1;
+	while(++p < 3){
 
-			D(___196df0h) -= D(___243334h);
+		car_idx = EXTRA_LOCAL_PLAYER_CAR_IDX[p];
+		if(car_idx < 0) continue;
 
-			if((int)D(___196df0h) <= 0){
+		replayed = 0;
+		while(1){
 
-				dRally_Sound_pushEffect(2, SFX_LAP_RECORD, 0, 0x10000, 0x50000, 0x8000);
-				D(___196df0h) = 0;
+			racers[car_idx].ActionFlags_r--;
+			if((int)racers[car_idx].ActionFlags_r < 0) racers[car_idx].ActionFlags_r = 0xf;
+			replayed++;
+			racers[car_idx].Ctrls[getCounter(5)-replayed] = racers[car_idx].ActionFlags[racers[car_idx].ActionFlags_r];
+			if((int)replayed >= (int)getCounter(5)) break;
+		}
+	}
+}
+
+// One physics step of every car (after the start lights): controls, movement, collisions, weapons.
+static void race_physics_tick(void){
+
+	int 	k;
+
+	for_each_car(&ai_controls_update_for_car);
+	k = -1; while(++k < NUM_OF_CARS) racers[k].WallContact = 0;
+	for_each_car(&physics_step_for_car);
+	k = -1; while(++k < NUM_OF_CARS) racers[k].CarHitX = 0;
+	k = -1; while(++k < NUM_OF_CARS) racers[k].CarHitY = 0;
+	race_collision_detection();
+	for_each_car(&mines_logic_step_for_car);
+
+#if defined(DR_MULTIPLAYER)
+	if(MULTIPLAYER_ACTIVE == 0){
+#endif // DR_MULTIPLAYER
+		for_each_car(&collision_step_for_car);
+#if defined(DR_MULTIPLAYER)
+	}
+#endif // DR_MULTIPLAYER
+
+	for_each_car(&car_render_prepare_for_car);
+	for_each_car(&machine_gun_logic_step_for_car);
+}
+
+// The cars' wall/car hit counters, the push-back of a car that hit another, and the damage of a hit.
+static void race_hits_update(void){
+
+	int 	k;
+
+	k = -1;
+	while(++k < NUM_OF_CARS){
+
+		if((int)0 < (int)racers[k].WallHitCount) racers[k].WallHitCount--;
+		if((int)0 < (int)racers[k].CarHitCount) racers[k].CarHitCount--;
+
+		if(racers[k].WallContact == 1) racers[k].WallHitCount += 2;
+
+		if(racers[k].CarHitX == 1){
+
+			racers[k].XLocation = racers[k].PrevX;
+			racers[k].CarHitCount += 2;
+		}
+
+		if(racers[k].CarHitY == 1){
+
+			racers[k].YLocation = racers[k].PrevY;
+			racers[k].CarHitCount += 2;
+		}
+
+		racers[k].PrevY = racers[k].YLocation;
+		racers[k].PrevDirection = racers[k].Direction;
+		racers[k].PrevX = racers[k].XLocation;
+
+		if((racers[k].WallHitCount == 2)||(racers[k].CarHitCount == 2)){
+
+			if(racers[k].Finished == 0){
+
+				collision_sound_vol = (int)((double)(0x400-car_params[k].Armor)*(double)(racers[k].PushVX*racers[k].PushVX+racers[k].PushVY*racers[k].PushVY));
+				if((int)collision_sound_vol > 0x2710) collision_sound_vol = 0x2710;
+				car_params[k].Health -= collision_sound_vol;
+				if((int)0 > (int)car_params[k].Health) car_params[k].Health = 0;
 			}
 		}
+	}
+}
 
-#if defined(DR_MULTIPLAYER)
-		if((___19bd60h != 0)&&(D(___24387ch) != 0)) race___44a78h();
-#endif // DR_MULTIPLAYER
+// The player's own crash sounds.
+static void race_collision_sounds(void){
 
-		D(___243d08h) = 0;
+	if(!(racers[MY_CAR_IDX].WallContact||racers[MY_CAR_IDX].CarHitX||racers[MY_CAR_IDX].CarHitY)) return;
 
-		if((int)getCounter(5) > 0){
+	collision_sound_vol = (int)(25000.0*sqrt((double)(racers[MY_CAR_IDX].PushVX*racers[MY_CAR_IDX].PushVX+racers[MY_CAR_IDX].PushVY*racers[MY_CAR_IDX].PushVY)));
 
-			while(1){
+	if((int)collision_sound_vol > 0x10000) collision_sound_vol = 0x10000;
 
-				s_35e[MY_CAR_IDX].__a4--;
-				if((int)s_35e[MY_CAR_IDX].__a4 < 0) s_35e[MY_CAR_IDX].__a4 = 0xf;
-				D(___243d08h)++;
-				s_35e[MY_CAR_IDX].Ctrls[getCounter(5)-D(___243d08h)] = s_35e[MY_CAR_IDX].ActionFlags[s_35e[MY_CAR_IDX].__a4];
-				if((int)D(___243d08h) >= (int)getCounter(5)) break;
+	if((racers[MY_CAR_IDX].CarHitX != 0)||(racers[MY_CAR_IDX].CarHitY != 0)){
+
+		switch((int)getCounter(3)%3){
+		case 0:
+			dRally_Sound_pushEffect(5, SFX_CAR_HIT_1, 0, collision_sound_vol, 0x21000, 0x8000);
+			break;
+		case 1:
+			dRally_Sound_pushEffect(5, SFX_METAL, 0, collision_sound_vol, 0x23000, 0x8000);
+			break;
+		case 2:
+			dRally_Sound_pushEffect(5, SFX_CAR_HIT_3, 0, collision_sound_vol, 0x23000, 0x8000);
+			break;
+		default:
+			break;
+		}
+	}
+
+	ctrl_buf_idx = rand_watcom106()%0x6000;	// (a random pitch, kept in ctrl_buf_idx as the original did)
+
+	switch(racers[MY_CAR_IDX].WallContactType){
+	case 0:
+		switch((int)getCounter(3)%3){
+		case 0:
+			dRally_Sound_pushEffect(5, SFX_METAL_HIT, 0, collision_sound_vol, ctrl_buf_idx+0x22000, 0x8000);
+			break;
+		case 1:
+			dRally_Sound_pushEffect(5, SFX_CAR_HIT_2, 0, collision_sound_vol, ctrl_buf_idx+0x22000, 0x8000);
+			break;
+		case 2:
+			dRally_Sound_pushEffect(5, SFX_CAR_HIT_3, 0, collision_sound_vol, ctrl_buf_idx+0x22000, 0x8000);
+			break;
+		default:
+			break;
+		}
+		break;
+	case 1:
+		dRally_Sound_pushEffect(5, SFX_CAR_HIT_1, 0, collision_sound_vol, ctrl_buf_idx+0x22000, 0x8000);
+		break;
+	case 2:
+		dRally_Sound_pushEffect(5, SFX_CAR_HIT_2, 0, collision_sound_vol, ctrl_buf_idx+0x22000, 0x8000);
+		break;
+	case 3:
+		dRally_Sound_pushEffect(5, SFX_CAR_HIT_3, 0, collision_sound_vol, ctrl_buf_idx+0x22000, 0x8000);
+		break;
+	default:
+		break;
+	}
+}
+
+// The tire-slide warning, and the engine sound of the car the camera follows.
+static void race_engine_sounds(void){
+
+	float 	speed_fraction;
+
+	if(((int)tire_slide_intensity > 0)&&(slowdown_warning_active == 0)){
+
+		if(((int)car_params[MY_CAR_IDX].Health > 0)&&(racers[MY_CAR_IDX].Finished == 0)){
+
+			if(race_phase == 2){
+
+				dRally_Sound_pushEffect(6, SFX_BRAKES, 0, tire_slide_intensity, 0x28000, 0x8000);
+				slowdown_warning_active = 1;
 			}
 		}
+	}
 
-		race___563ach();	// HORNS
-		race___5209ch();
-	
-		if((int)getCounter(5) > 0){
+	if((tire_slide_intensity == 0)&&(slowdown_warning_active == 1)){
 
-			while(1){
+		dRally_Sound_freeEffectChannel(6);
+		slowdown_warning_active = 0;
+	}
 
-				incCounter(1);
+	tire_slide_intensity = 0;
 
-				if((int)getCounter(1) > 0xbe){
+	// Engine sound (channel 1) follows whichever car the camera is
+	// currently presenting, same as the pitch/pushEffect calls
+	// elsewhere -- silence it only once THAT car is destroyed or
+	// finished, not specifically player 1's (who might not even be
+	// the one being watched right now).
+	if(((int)car_params[CAMERA_FOLLOW_CAR_IDX].Health <= 0)||(racers[CAMERA_FOLLOW_CAR_IDX].Finished != 0)){
 
-					helper01(&race___4b62ch_helper);
-					k = -1; while(++k < NUM_OF_CARS) s_35e[k].__14 = 0;
-					helper01(&race___4c434h_helper);
-					k = -1; while(++k < NUM_OF_CARS) s_35e[k].__18 = 0;
-					k = -1; while(++k < NUM_OF_CARS) s_35e[k].__1c = 0;
-					race___4dcach();
-					helper01(&race___514d8h_helper);
+		dRally_Sound_freeEffectChannel(1);
+	}
+
+	// Channel 6 here is player 1's own tire-slide/brake warning
+	// sound (generated from tire_slide_intensity above, which is
+	// always player 1-specific), so it stays tied to MY_CAR_IDX.
+	if(((int)car_params[MY_CAR_IDX].Health <= 0)||(racers[MY_CAR_IDX].Finished != 0)){
+
+		dRally_Sound_freeEffectChannel(6);
+	}
+
+	speed_fraction = (float)dRMath_abs((double)racers[CAMERA_FOLLOW_CAR_IDX].Speed/(double)car_params[CAMERA_FOLLOW_CAR_IDX].MaxSpeed);
+	engine_sound_freq = (int)((double)(5*racers[CAMERA_FOLLOW_CAR_IDX].EnginePitchRange)*(double)speed_fraction+(double)(racers[CAMERA_FOLLOW_CAR_IDX].EnginePitchBase+0x28000));
+	dRally_Sound_adjustEffect(1, 0x10000, engine_sound_freq, 0x8000);
+}
+
+// Positions and laps, and the countdown to the race's end once (nearly) everybody has stopped.
+static void race_positions_and_end_check(void){
+
+	int 	players_stopped;
+
+	race_track_surface_marks();	// POSITION, LAP COUNTER
+	race_lap_position_update();	// POSITION, LAP COUNTER
+	race_local_players_teleport_update();	// a local player who fell off the screen to just behind the leader
 
 #if defined(DR_MULTIPLAYER)
-					if(___19bd60h == 0){
+	if((MULTIPLAYER_ACTIVE == 0)||(mp_race_end_flag == 0)){
 #endif // DR_MULTIPLAYER
-						helper01(&race___52ac4h_helper);
+		race_position_after_kills();
 #if defined(DR_MULTIPLAYER)
-					}
+	}
+
+	if((MULTIPLAYER_ACTIVE == 0)&&(EXTRA_LOCAL_PLAYER_CAR_IDX[0] < 0)){
+#endif // DR_MULTIPLAYER
+		// Single-player only: end the race as soon as the lone human
+		// finishes/dies, without waiting on the AI stragglers. A local
+		// N-player race (EXTRA_LOCAL_PLAYER_CAR_IDX[0] >= 0, i.e. at
+		// least a player 2) has 2-4 real humans, so it needs the same
+		// "wait for all but one car to stop" rule as real multiplayer
+		// below (race_sync_counter), not this one -- otherwise the
+		// race would end the instant player 1 finishes, even if the
+		// other local players are still racing.
+		if((racers[MY_CAR_IDX].Finished != 0)||((int)car_params[MY_CAR_IDX].Health <= 0)) race_end_countdown++;
+#if defined(DR_MULTIPLAYER)
+	}
 #endif // DR_MULTIPLAYER
 
-					helper01(&race___526ach_helper);
-					helper01(&race___4ff50h_helper);
+	current_car_idx = 0;
+	race_sync_counter = 0;
+	players_stopped = 0;
+
+	if(NUM_OF_CARS > 0){
+
+		while(1){
+
+			if(racers[current_car_idx].Speed <= 0.5f){
+
+				if((racers[current_car_idx].Finished != 0)||((int)car_params[current_car_idx].Health <= 0)){
+
+					race_sync_counter++;
+					if(!multiplayer_cpu_car(current_car_idx)) players_stopped++;
 				}
-
-				k = -1;
-				while(++k < NUM_OF_CARS){
-
-					if((int)0 < (int)s_35e[k].__192) s_35e[k].__192--;
-					if((int)0 < (int)s_35e[k].__196) s_35e[k].__196--;
-					if((int)0 < (int)s_35e[k].__17a) s_35e[k].__17a--;
-
-					if(s_35e[k].__14 == 1) s_35e[k].__192 += 2;
-
-					if(s_35e[k].__18 == 1){
-
-						s_35e[k].XLocation = s_35e[k].__14e;
-						s_35e[k].__196 += 2;
-					}
-
-					if(s_35e[k].__1c == 1){
-
-						s_35e[k].YLocation = s_35e[k].__152;
-						s_35e[k].__196 += 2;
-					}
-
-					s_35e[k].__152 = s_35e[k].YLocation;
-					s_35e[k].__156 = s_35e[k].Direction;
-					s_35e[k].__14e = s_35e[k].XLocation;
-
-					if((s_35e[k].__192 == 2)||(s_35e[k].__196 == 2)){
-
-						if(s_35e[k].Finished == 0){
-
-							D(esp+0x18) = 0x400-s_94[k].__1c;
-							D(___2438cch) = (int)((double)D(esp+0x18)*(double)(s_35e[k].__fc*s_35e[k].__fc+s_35e[k].__100*s_35e[k].__100));
-							if((int)D(___2438cch) > 0x2710) D(___2438cch) = 0x2710;
-							s_94[k].__18 -= D(___2438cch);
-							if((int)0 > (int)s_94[k].__18) s_94[k].__18 = 0;
-						}
-					}
-				}
-
-				if(s_35e[MY_CAR_IDX].__14||s_35e[MY_CAR_IDX].__18||s_35e[MY_CAR_IDX].__1c){
-
-					D(___2438cch) = (int)(25000.0*sqrt((double)(s_35e[MY_CAR_IDX].__fc*s_35e[MY_CAR_IDX].__fc+s_35e[MY_CAR_IDX].__100*s_35e[MY_CAR_IDX].__100)));
-
-					if((int)D(___2438cch) > 0x10000) D(___2438cch) = 0x10000;
-
-					if((s_35e[MY_CAR_IDX].__18 != 0)||(s_35e[MY_CAR_IDX].__1c != 0)){
-
-						switch((int)getCounter(3)%3){
-						case 0:
-							dRally_Sound_pushEffect(5, SFX_CAR_HIT_1, 0, D(___2438cch), 0x21000, 0x8000);
-							break;
-						case 1:
-							dRally_Sound_pushEffect(5, SFX_METAL, 0, D(___2438cch), 0x23000, 0x8000);
-							break;
-						case 2:
-							dRally_Sound_pushEffect(5, SFX_CAR_HIT_3, 0, D(___2438cch), 0x23000, 0x8000);
-							break;
-						default:
-							break;
-						}
-					}
-
-					D(___243d08h) = rand_watcom106()%0x6000;
-
-					switch(s_35e[MY_CAR_IDX].__18e){
-					case 0:
-						switch((int)getCounter(3)%3){
-						case 0:
-							dRally_Sound_pushEffect(5, SFX_METAL_HIT, 0, D(___2438cch), D(___243d08h)+0x22000, 0x8000);
-							break;
-						case 1:
-							dRally_Sound_pushEffect(5, SFX_CAR_HIT_2, 0, D(___2438cch), D(___243d08h)+0x22000, 0x8000);
-							break;
-						case 2:
-							dRally_Sound_pushEffect(5, SFX_CAR_HIT_3, 0, D(___2438cch), D(___243d08h)+0x22000, 0x8000);
-							break;
-						default:
-							break;
-						}
-						break;
-					case 1:
-						dRally_Sound_pushEffect(5, SFX_CAR_HIT_1, 0, D(___2438cch), D(___243d08h)+0x22000, 0x8000);
-						break;
-					case 2:
-						dRally_Sound_pushEffect(5, SFX_CAR_HIT_2, 0, D(___2438cch), D(___243d08h)+0x22000, 0x8000);
-						break;
-					case 3:
-						dRally_Sound_pushEffect(5, SFX_CAR_HIT_3, 0, D(___2438cch), D(___243d08h)+0x22000, 0x8000);
-						break;
-					default:
-						break;
-					}
-				}
-
-				if(((int)D(___2438d4h) > 0)&&(D(___196ddch) == 0)){
-
-					if(((int)s_94[MY_CAR_IDX].__18 > 0)&&(s_35e[MY_CAR_IDX].Finished == 0)){
-						
-						if(D(___196de0h) == 2){
-
-							dRally_Sound_pushEffect(6, SFX_BRAKES, 0, D(___2438d4h), 0x28000, 0x8000);
-							D(___196ddch) = 1;
-						}
-					}
-				}
-
-				if((D(___2438d4h) == 0)&&(D(___196ddch) == 1)){
-					
-					dRally_Sound_freeEffectChannel(6);
-					D(___196ddch) = 0;
-				}
-
-				D(___2438d4h) = 0;
-
-				if(((int)s_94[MY_CAR_IDX].__18 <= 0)||(s_35e[MY_CAR_IDX].Finished != 0)){
-
-					dRally_Sound_freeEffectChannel(1);
-					dRally_Sound_freeEffectChannel(6);
-				}
-
-				F32(esp+0x14) = (float)dRMath_abs((double)s_35e[MY_CAR_IDX].__b0/(double)s_94[MY_CAR_IDX].__4);
-				D(___196df8h) = (int)((double)(5*s_35e[MY_CAR_IDX].__19e)*(double)F32(esp+0x14)+(double)(s_35e[MY_CAR_IDX].__19a+0x28000));
-				dRally_Sound_adjustEffect(1, 0x10000, D(___196df8h), 0x8000);
-				race___54668h();	// POSITION, LAP COUNTER
-				race___55ae0h();	// POSITION, LAP COUNTER
-
-#if defined(DR_MULTIPLAYER)
-				if((___19bd60h == 0)||(D(___243318h) == 0)){
-#endif // DR_MULTIPLAYER
-					race___56170h();
-#if defined(DR_MULTIPLAYER)
-				}
-
-				if(___19bd60h == 0){
-#endif // DR_MULTIPLAYER			
-					if((s_35e[MY_CAR_IDX].Finished != 0)||((int)s_94[MY_CAR_IDX].__18 <= 0)) D(___2438c8h)++;
-#if defined(DR_MULTIPLAYER)
-				}
-#endif // DR_MULTIPLAYER		
-		
-				D(___243c60h) = 0;
-				D(___243d0ch) = 0;
-
-				if(NUM_OF_CARS > 0){
-
-					while(1){
-
-						if(s_35e[D(___243c60h)].__b0 <= 0.5f){
-
-							if((s_35e[D(___243c60h)].Finished != 0)||((int)s_94[D(___243c60h)].__18 <= 0)) D(___243d0ch)++;
-						}
-
-						D(___243c60h)++;
-						if((int)D(___243c60h) >= NUM_OF_CARS) break;
-					}
-				}
-
-				eax = NUM_OF_CARS-1;
-				if((int)eax <= (int)D(___243d0ch)) D(___2438c8h)++;
-				incCounter(4);
-				decCounter(5);
-				if((int)getCounter(5) <= 0) break;
-			} // w
-		}
-	
-#if defined(DR_MULTIPLAYER)
-		if(___19bd60h == 0){
-#endif // DR_MULTIPLAYER		
-			if(s_94[0].__0 != 6) race___4c21ch();
-#if defined(DR_MULTIPLAYER)
-		}
-
-		if((___19bd60h != 0)&&(D(___24387ch) != 0)) race___44304h();
-
-#endif // DR_MULTIPLAYER
-		if(kmap[DR_SCAN_F12] != 0) race___49390h();
-		if(kmap[DR_SCAN_F1] != 0){
-
-#if defined(DR_MULTIPLAYER)
-			if(___19bd60h == 0){
-#endif // DR_MULTIPLAYER
-				ecx = helper33();
-				race___48458h();
-				dRally_Sound_setPosition(ecx);
-				dRally_Sound_setMasterVolume(0x10000);
-				dRally_Sound_pushEffect(1, (s_94[MY_CAR_IDX].__0&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
-#if defined(DR_MULTIPLAYER)
 			}
-#endif // DR_MULTIPLAYER
+
+			current_car_idx++;
+			if(current_car_idx >= NUM_OF_CARS) break;
 		}
+	}
 
-		if(!D(___243d00h)&&kmap[DR_SCAN_TAB]){
-			
-			D(___243d00h) = 1;
-			dRally_Race_toggleSettings(RACE_NOTWIDE);
-		}
+	if(NUM_OF_CARS-1 <= (int)race_sync_counter){
 
-		if(kmap[DR_SCAN_TAB] == 0) D(___243d00h) = 0;
-
-		if((int)s_94[MY_CAR_IDX].__18 <= 0) dRally_Race_setSettings(RACE_NOTWIDE);
-
-		if(kmap[DR_SCAN_F2] != 0){	// MSX
-
-			dRally_Sound_setMusicVolume(dRally_Race_getSettings(RACE_MSX) ? 0 : ___24cc58h_msx_volume);
-			dRally_Race_toggleSettings(RACE_MSX);
-			kmap[DR_SCAN_F2] = 0;
-		}
-
-		if(kmap[DR_SCAN_F3] != 0){	// SFX
-
-			dRally_Sound_setEffectsVolume(dRally_Race_getSettings(RACE_SFX) ? 0 : ___24cc54h_sfx_volume);
-			dRally_Race_toggleSettings(RACE_SFX);
-			kmap[DR_SCAN_F3] = 0;
-		}
-
-		if(kmap[DR_SCAN_F4] != 0){	// TEXTURES
-
-			dRally_Race_toggleSettings(RACE_TEXTURES);
-			kmap[DR_SCAN_F4] = 0;
-		}
-
-		if(kmap[DR_SCAN_F5] != 0){	// SHADOWS
-
-			dRally_Race_toggleSettings(RACE_SHADOWS);
-			kmap[DR_SCAN_F5] = 0;
-		}
-
-		if(kmap[DR_SCAN_P] != 0){	// GAME PAUSED
+		race_end_countdown++;
+	}
 #if defined(DR_MULTIPLAYER)
-			if(___19bd60h == 0){
+	else if((MULTIPLAYER_ACTIVE != 0)&&(mp_cpu_count != 0)&&(players_stopped >= NUM_OF_CARS-(int)mp_cpu_count)){
+
+		race_end_countdown++;	// with CPU cars, also once all players are through
+	}
 #endif // DR_MULTIPLAYER
-				ecx = helper33();
-				race_msg(E_GAME_PAUSED);
-				race___478c8h(0);
-				dRally_Sound_setPosition(ecx);
-				dRally_Sound_setMasterVolume(0x10000);
-				dRally_Sound_pushEffect(1, (s_94[MY_CAR_IDX].__0&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
-#if defined(DR_MULTIPLAYER)
-			}
-#endif // DR_MULTIPLAYER
-		}
+}
 
-		frames = __GET_FRAME_COUNTER();
+// The race's logic: one tick per 70 Hz timer tick queued since the last frame (counter 5).
+static void race_logic_ticks(void){
 
-		race___4ee9ch();
-		race___4f030h();
+	if((int)getCounter(5) <= 0) return;
 
-		ecx = CURRENT_VIEWPORT_W+4;
-		ecx -= ecx&3;
-		m = -1;
-		while(++m < 0xc8){	// COPY TRACK BACKGROUND
+	while(1){
 
+		incCounter(1);
 
-			memcpy(BACKBUFFER+0x200*m+CURRENT_VIEWPORT_X+0x60, TRX_IMA+TRX_WIDTH*(TRX_VIEWPORT_TL_Y+m)+TRX_VIEWPORT_TL_X, ecx);
-		}
+		if((int)getCounter(1) > 0xbe) race_physics_tick();	// after the start lights
 
 #if defined(DR_MULTIPLAYER)
-		if(___19bd60h == 0){
+		// the CPU cars' control bytes of this tick (the host), as
+		// race_input_capture() sends the player's own
+		if((MULTIPLAYER_ACTIVE != 0)&&(race_running_flag != 0)) multiplayer_cpu_ctrls_send((int)getCounter(1) > 0xbe);
 #endif // DR_MULTIPLAYER
-			race___52d7ch();
+
+		race_hits_update();
+		race_collision_sounds();
+		race_engine_sounds();
+		race_positions_and_end_check();
+
+		incCounter(4);
+		decCounter(5);
+		if((int)getCounter(5) <= 0) break;
+	}
+}
+
+// The race's keys: screenshot, F1 info screen, TAB panel, F2-F7 options, pause.
+static void race_hotkeys(void){
+
+	__DWORD__ 	music_pos;
+
+	if(kmap[DR_SCAN_F12] != 0) race_screenshot_pcx();
+	if(kmap[DR_SCAN_F1] != 0){
+
+#if defined(DR_MULTIPLAYER)
+		if(MULTIPLAYER_ACTIVE == 0){
+#endif // DR_MULTIPLAYER
+			music_pos = race_music_pause_and_reposition();
+			race_info_screen_controls();
+			dRally_Sound_setPosition(music_pos);
+			dRally_Sound_setMasterVolume(0x10000);
+			dRally_Sound_pushEffect(1, (car_params[CAMERA_FOLLOW_CAR_IDX].Car&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
 #if defined(DR_MULTIPLAYER)
 		}
 #endif // DR_MULTIPLAYER
-		D(___243c60h) = -1;
-		while(++D(___243c60h) < NUM_OF_CARS) race___50ef4h();
-		race___4f300h();	// RENDER CARS
-		race___51ce0h();
-		if(dRally_Race_getSettings(RACE_SHADOWS)) race___4f170h();
-		D(___243c60h) = -1;
-		while(++D(___243c60h) < NUM_OF_CARS) race___50a48h();
-		D(___243c60h) = -1;
-		while(++D(___243c60h) < NUM_OF_CARS) race___51204h();
-		race___53310h();	// SORT OBJECTS
-		race___53464h();	// OBJECTS
-		D(___243c60h) = -1;
-		while(++D(___243c60h) < NUM_OF_CARS) race___50ba4h();
-		race___51eb4h();
+	}
+
+	if(!tab_key_held&&kmap[DR_SCAN_TAB]){
+
+		tab_key_held = 1;
+		dRally_Race_toggleSettings(RACE_NOTWIDE);
+	}
+
+	if(kmap[DR_SCAN_TAB] == 0) tab_key_held = 0;
+
+	if((int)car_params[MY_CAR_IDX].Health <= 0) dRally_Race_setSettings(RACE_NOTWIDE);
+
+	if(kmap[DR_SCAN_F2] != 0){	// MSX
+
+		dRally_Sound_setMusicVolume(dRally_Race_getSettings(RACE_MSX) ? 0 : msx_volume);
+		dRally_Race_toggleSettings(RACE_MSX);
+		kmap[DR_SCAN_F2] = 0;
+	}
+
+	if(kmap[DR_SCAN_F3] != 0){	// SFX
+
+		dRally_Sound_setEffectsVolume(dRally_Race_getSettings(RACE_SFX) ? 0 : sfx_volume);
+		dRally_Race_toggleSettings(RACE_SFX);
+		kmap[DR_SCAN_F3] = 0;
+	}
+
+	if(kmap[DR_SCAN_F4] != 0){	// TEXTURES
+
+		dRally_Race_toggleSettings(RACE_TEXTURES);
+		kmap[DR_SCAN_F4] = 0;
+	}
+
+	if(kmap[DR_SCAN_F5] != 0){	// SHADOWS
+
+		dRally_Race_toggleSettings(RACE_SHADOWS);
+		kmap[DR_SCAN_F5] = 0;
+	}
+
+	if(kmap[DR_SCAN_F6] != 0){	// ZOOM (1x / 1.5x / 2x -- see race_view.c)
+
+		race_view_zoom_cycle();
+		kmap[DR_SCAN_F6] = 0;
+	}
+
+	if(kmap[DR_SCAN_F7] != 0){	// FRAMES PER SECOND counter on/off (race_view.c)
+
+		race_view_fps_toggle();
+		kmap[DR_SCAN_F7] = 0;
+	}
+
+	if(kmap[DR_SCAN_P] != 0){	// GAME PAUSED
 #if defined(DR_MULTIPLAYER)
-		if(___19bd60h == 0){
+		if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
-			race___56594h();	// INRACE CHEATS
+			music_pos = race_music_pause_and_reposition();
+			race_msg(E_GAME_PAUSED);
+			race_pause_dialog_show(0);
+			dRally_Sound_setPosition(music_pos);
+			dRally_Sound_setMasterVolume(0x10000);
+			dRally_Sound_pushEffect(1, (car_params[CAMERA_FOLLOW_CAR_IDX].Car&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
 #if defined(DR_MULTIPLAYER)
 		}
 #endif // DR_MULTIPLAYER
-		if((int)getCounter(1) < 0x122) race___42218h();
-		(CURRENT_VIEWPORT_W != 0x140) ? race___40f48h() : race___40db4h();
+	}
+}
 
-		D(___243c60h) = -1;
-		while(++D(___243c60h) < NUM_OF_CARS){
+// COPY TRACK BACKGROUND: the visible part of the track image into the BACKBUFFER (world view, see race_view.c).
+static void race_track_background_copy(void){
 
-			if((s_35e[D(___243c60h)].Position == 1)&&(D(___196dd4h) != 0)) race___4207ch();
-		}
+	int 	m, sub_row, track_row_w;
 
-		if((int)D(___2438c8h) > 0x12c){
+	// columns copied per row: the view width rounded up past it to a multiple of 4
+	track_row_w = (WORLD_VIEW_W+4)&~3;
+	m = -1;
+	while(++m < WORLD_VIEW_H){
+
+		// TRX_IMA is stored at the race view's native (RACE_SCALE_X x _Y)
+		// resolution (see race_memory.c), so each world-space row m
+		// corresponds to RACE_SCALE_Y native rows of both TRX_IMA and
+		// BACKBUFFER -- everything else here (CURRENT_VIEWPORT_W/X,
+		// TRX_VIEWPORT_TL_X/Y, TRX_WIDTH) is deliberately left as the
+		// original world-space value and only scaled where used below.
+		__POINTER__ src_row0 = TRX_IMA+RS_X(TRX_WIDTH)*RS_Y(TRX_VIEWPORT_TL_Y+m)+RS_X(TRX_VIEWPORT_TL_X);
+
+		sub_row = -1;
+		while(++sub_row < RACE_SCALE_Y) memcpy(BACKBUFFER+RACE_BB_STRIDE*(RS_Y(m)+sub_row)+RS_X(WORLD_VIEW_X)+RACE_BB_MARGIN, src_row0+RS_X(TRX_WIDTH)*sub_row, RS_X(track_row_w));
+	}
+}
+
+// The world and the HUD layer of a frame, drawn into the BACKBUFFER / HUD buffer.
+static void race_frame_render(void){
+
+	race_view_update();
+	race_viewport_camera_follow();
+	race_object_visibility_update();
+
+	race_track_background_copy();
+	race_prof_mark(RACE_PROF_TRACK);
+
 #if defined(DR_MULTIPLAYER)
-			if(___19bd60h != 0) D(___24387ch) = 0;
+	if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
-			helper_freeEffectChannels();
-			dRally_Sound_pushEffect(2, SFX_RACE_OVER, 0, 0x10000, 0x50000, 0x8000);
-			race_msg(E_RACE_OVER);
-			race___478c8h(0);
-			D(___243d14h) = 1;
-		}
+		race_spectator_animate_render();
+#if defined(DR_MULTIPLAYER)
+	}
+#endif // DR_MULTIPLAYER
+	current_car_idx = -1;
+	while(++current_car_idx < NUM_OF_CARS) race_tire_dust_effects();
+	race_render_cars();	// RENDER CARS
+	race_mines_auxiliary();
+	race_prof_mark(RACE_PROF_SPRITES);
+	if(dRally_Race_getSettings(RACE_SHADOWS)) race_render_shadows();
+	race_prof_mark(RACE_PROF_SHADOWS);
+	current_car_idx = -1;
+	while(++current_car_idx < NUM_OF_CARS) race_machine_gun_fire();
+	current_car_idx = -1;
+	while(++current_car_idx < NUM_OF_CARS) race_rocket_fuel_effects();
+	race_prof_mark(RACE_PROF_EFFECTS);
+	race_sort_objects_by_distance_tick();	// SORT OBJECTS
+	race_render_track_objects();	// OBJECTS
+	race_prof_mark(RACE_PROF_OBJECTS);
+	current_car_idx = -1;
+	while(++current_car_idx < NUM_OF_CARS) race_machine_gun_effects();
+	race_pickup_popup_text();
+#if defined(DR_MULTIPLAYER)
+	if(MULTIPLAYER_ACTIVE == 0){
+#endif // DR_MULTIPLAYER
+		race_cheat_codes();	// INRACE CHEATS
+#if defined(DR_MULTIPLAYER)
+	}
+#endif // DR_MULTIPLAYER
+	race_prof_mark(RACE_PROF_EFFECTS);
+	// HUD layer (constant size regardless of zoom): side panel / TAB
+	// top-left box, start lights and finish flag, shown at half size in
+	// the top-left / top-right corner, and the F7 FPS counter, top centre
+	// (race_view.c).
+	race_view_hud_panel_begin();
+	if((int)getCounter(1) < 0x122) race_start_lights_countdown();
+	if(CURRENT_VIEWPORT_W != 0x140){
 
-		/*
-		D(___243d08h) = __GET_FRAME_COUNTER();
-		while(D(___243d08h) == __GET_FRAME_COUNTER());
-		*/
-		while (frames == __GET_FRAME_COUNTER());
+		if(CURRENT_VIEWPORT_X < 0x40) race_hud_topleft_box_draw();	// box under the panel while it slides
+		race_left_panel_render();
+	}
+	else {
 
-		if((int)s_35e[MY_CAR_IDX].Drug > 0){
+		race_tab_status_panel();
+	}
 
-			race___454ach();
-			__VGA13_PRESENTSCREEN__();
-		}
-		else {
+	current_car_idx = -1;
+	while(++current_car_idx < NUM_OF_CARS){
 
-			c = -1;
-			while(++c < 0xc8) memcpy(VGA13_ACTIVESCREEN+0x140*c, BACKBUFFER+0x200*c+0x60, 0x140);
+		if((racers[current_car_idx].Position == 1)&&(race_final_lap_flag != 0)) race_finish_flag_animation();
+	}
+	race_view_fps_draw();
+	race_view_hud_panel_end();
+	race_prof_mark(RACE_PROF_HUD);
+}
 
-			__VGA13_PRESENTSCREEN__();
-			s_35e[MY_CAR_IDX].Drug = 0;
-		}
+// The drug effect wearing off, and the side panel sliding in/out (TAB, or when the player is out).
+static void race_viewport_slide(void){
 
-		D(___243c60h) = 0;
-		eax = -1;
-		while(++eax < 4){
+	int 	i;
 
-			if((int)s_35e[eax].Drug > 0) s_35e[eax].Drug -= D(___243334h);
-		}
+	current_car_idx = 0;
+	i = -1;
+	while(++i < 4){
 
-		D(___243c60h) = 4;
+		if((int)racers[i].Drug > 0) racers[i].Drug -= frame_tick_delta;
+	}
 
-		if(dRally_Race_getSettings(RACE_NOTWIDE)){
+	current_car_idx = 4;
 
-			if(CURRENT_VIEWPORT_W > 0x100) CURRENT_VIEWPORT_W -= 4*D(___243334h);
-			if(CURRENT_VIEWPORT_W < 0x100) CURRENT_VIEWPORT_W = 0x100;
-		}
-		else {
+	if(dRally_Race_getSettings(RACE_NOTWIDE)){
 
-			if(CURRENT_VIEWPORT_W < 0x140) CURRENT_VIEWPORT_W += 2*D(___243334h);
-			if(CURRENT_VIEWPORT_W > 0x140) CURRENT_VIEWPORT_W = 0x140;
-		}
+		if(CURRENT_VIEWPORT_W > 0x100) CURRENT_VIEWPORT_W -= 4*frame_tick_delta;
+		if(CURRENT_VIEWPORT_W < 0x100) CURRENT_VIEWPORT_W = 0x100;
+	}
+	else {
 
-		CURRENT_VIEWPORT_CENTER_X = CURRENT_VIEWPORT_W/2;
-		CURRENT_VIEWPORT_X = 0x140-CURRENT_VIEWPORT_W;
+		if(CURRENT_VIEWPORT_W < 0x140) CURRENT_VIEWPORT_W += 2*frame_tick_delta;
+		if(CURRENT_VIEWPORT_W > 0x140) CURRENT_VIEWPORT_W = 0x140;
+	}
+
+	CURRENT_VIEWPORT_CENTER_X = CURRENT_VIEWPORT_W/2;
+	CURRENT_VIEWPORT_X = 0x140-CURRENT_VIEWPORT_W;
+}
+
+// ESC (or, in a network race, the other side aborting): the abort question.
+static void race_abort_check(void){
 
 #if defined(DR_MULTIPLAYER)
-		if(	(!___19bd60h&&kmap[DR_SCAN_ESCAPE])
-		||	(___19bd60h&&kmap[DR_SCAN_ESCAPE]&&((int)getCounter(1) > 0xc8))
-		||	(___19bd60h&&D(___243cd8h)&&((int)getCounter(1) > 0xc8))
-		){
+	if(!(	(!MULTIPLAYER_ACTIVE&&kmap[DR_SCAN_ESCAPE])
+		||	(MULTIPLAYER_ACTIVE&&kmap[DR_SCAN_ESCAPE]&&((int)getCounter(1) > 0xc8))
+		||	(MULTIPLAYER_ACTIVE&&mp_race_state&&((int)getCounter(1) > 0xc8)))) return;
 #else
-		if(kmap[DR_SCAN_ESCAPE]){
+	if(!kmap[DR_SCAN_ESCAPE]) return;
 #endif // DR_MULTPLAYER
 
 #if defined(DR_MULTIPLAYER)
-			if(___19bd60h != 0){
+	if(MULTIPLAYER_ACTIVE != 0){
 
-				D(___24387ch) = 0;
-				if(D(___243cd8h) == 0) ___61418h(0xfd);
-			}
+		race_running_flag = 0;
+		if(mp_race_state == 0) multiplayer_send_race_event(0xfd);
+	}
 #endif // DR_MULTIPLAYER
 
-			D(___243d14h) = -1;
-			helper_freeEffectChannels();
+	race_pause_dialog_result = -1;
+	race_effect_channels_release();
 
 #if defined(DR_MULTIPLAYER)
-			if((___19bd60h != 0)&&(D(___243cd8h) != 0)){
+	if((MULTIPLAYER_ACTIVE != 0)&&(mp_race_state != 0)){
 
-				race_msg(E_ABOUT_TO_ABORT);
-				race___47ed8h(1);
-			}
-			else {
+		race_msg(E_ABOUT_TO_ABORT);
+		race_pause_dialog_hide(1);
+	}
+	else {
 #endif // DR_MULTIPLAYER
-				race_msg(E_ABORT_RACE);
+		race_msg(E_ABORT_RACE);
 #if defined(DR_MULTIPLAYER)
-			}
+	}
 
-			if((___19bd60h != 0)&&(D(___243cd8h) == 0)) race___47ed8h(0);
-			if(___19bd60h == 0){
+	if((MULTIPLAYER_ACTIVE != 0)&&(mp_race_state == 0)) race_pause_dialog_hide(0);
+	if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
-				race___478c8h(0);
+		race_pause_dialog_show(0);
 #if defined(DR_MULTIPLAYER)
-			}
+	}
 #endif // DR_MULTIPLAYER
 
-			if(D(___243d14h) != 1){
+	if(race_pause_dialog_result != 1){
 
-				D(___243d14h) = 0;
-				dRally_Sound_pushEffect(1, (s_94[MY_CAR_IDX].__0&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
-			}
-			else {
+		race_pause_dialog_result = 0;
+		dRally_Sound_pushEffect(1, (car_params[CAMERA_FOLLOW_CAR_IDX].Car&0xff)+25, 0, 0x10000, 0x28000, 0x8000);
+	}
+	else {
 #if defined(DR_MULTIPLAYER)
-				if(___19bd60h == 0){
-#endif // DR_MULTIPLAYER		
-					race___560d8h();
-#if defined(DR_MULTIPLAYER)
-				}
+		if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
-			}
+			race_player_position_correction();
+#if defined(DR_MULTIPLAYER)
+		}
+#endif // DR_MULTIPLAYER
+	}
 
 #if defined(DR_MULTIPLAYER)
-			if((___19bd60h != 0)&&(D(___243d14h) == 0)){
-				
-				D(___24387ch) = 1;
-				D(___243cd8h) = 0;
-			}
+	if((MULTIPLAYER_ACTIVE != 0)&&(race_pause_dialog_result == 0)){
+
+		race_running_flag = 1;
+		mp_race_state = 0;
+	}
 #endif // DR_MULTIPLAYER
+}
+
+// ___56774h
+void race_main(int MyIndex, int NumCars){		// my_position_index, number_of_racers
+
+	int 	n, frames;
+
+
+	race_setup(MyIndex, NumCars);
+	gamepad_race_mode(1);		// gamepads drive the car now (gamepad.c)
+
+	while(1){
+
+		race_frame_begin();
+		race_controls_replay();
+		race_horn_audio();	// HORNS
+		race_pickup_spawn_cycle();
+		race_logic_ticks();
+
+#if defined(DR_MULTIPLAYER)
+		if(MULTIPLAYER_ACTIVE == 0){
+#endif // DR_MULTIPLAYER
+			if(car_params[0].Car != 6) race_difficulty_adjustment();	// (not against the boss)
+#if defined(DR_MULTIPLAYER)
+		}
+		else if(mp_cpu_count != 0){
+
+			multiplayer_cpu_catch_up();
 		}
 
+		if((MULTIPLAYER_ACTIVE != 0)&&(race_running_flag != 0)) race_multiplayer_state_send_init();
 
+#endif // DR_MULTIPLAYER
+		race_hotkeys();
 
+		race_prof_mark(RACE_PROF_LOGIC);
+		frames = __PEEK_FRAME_COUNTER();	// no sleep here: the wait loop below advances the timer
 
+		race_frame_render();
 
+		if((int)race_end_countdown > 0x12c){
+#if defined(DR_MULTIPLAYER)
+			if(MULTIPLAYER_ACTIVE != 0) race_running_flag = 0;
+#endif // DR_MULTIPLAYER
+			race_effect_channels_release();
+			dRally_Sound_pushEffect(2, SFX_RACE_OVER, 0, 0x10000, 0x50000, 0x8000);
+			race_msg(E_RACE_OVER);
+			race_pause_dialog_show(0);
+			race_pause_dialog_result = 1;
+		}
 
+		while (frames == __GET_FRAME_COUNTER());
+		race_prof_mark(RACE_PROF_WAIT);
 
+		race_view_compose_world();	// zoomed world -> RACE_VGA13_ACTIVESCREEN
 
+		if((int)racers[MY_CAR_IDX].Drug > 0){
+
+			race_drug_effect_distortion();	// distorts the world (before the HUD goes on top)
+			race_view_compose_hud();
+			race_prof_mark(RACE_PROF_COMPOSE);
+			__VGA13_PRESENTSCREEN__();
+			race_prof_mark(RACE_PROF_PRESENT);
+		}
+		else {
+
+			race_view_compose_hud();
+			race_prof_mark(RACE_PROF_COMPOSE);
+			__VGA13_PRESENTSCREEN__();
+			race_prof_mark(RACE_PROF_PRESENT);
+			racers[MY_CAR_IDX].Drug = 0;
+		}
+
+		race_viewport_slide();
+		race_abort_check();
 
 #if defined(DR_MULTIPLAYER)
-		if((___19bd60h != 0)&&(D(___243318h) == 1)){
+		if((MULTIPLAYER_ACTIVE != 0)&&(mp_race_end_flag == 1)){
 
-			D(___24387ch) = 0;
-			___61418h(0xfc);
-			D(___243d14h) = -1;
+			race_running_flag = 0;
+			multiplayer_send_race_event(0xfc);
+			race_pause_dialog_result = -1;
 			race_msg(E_CONNECTION_LOST);
-			race___47ed8h(0);
-			D(___243d14h) = 1;
-			s_54[0].__44 = -1;
+			race_pause_dialog_hide(0);
+			race_pause_dialog_result = 1;
+			car_setup[0].Difficulty = -1;
 		}
 #endif // DR_MULTIPLAYER
 
-		D(___196dd8h)++;
-		if(D(___196dd8h) == 1){
+		race_start_tick++;
+		if(race_start_tick == 1){
 
-			race___45d3ch();	// ENTERING RACE SCREEN ANIMATION
+			race_screen_transition_enter();	// ENTERING RACE SCREEN ANIMATION
 
 #if defined(DR_MULTIPLAYER)
-			if(___19bd60h == 0){
+			if(MULTIPLAYER_ACTIVE == 0){
 #endif // DR_MULTIPLAYER
 
-				if(___243d44h != 0){
+				if(new_game_first_race != 0){
 
 					race_msg(E_WELCOME);
-					race___478c8h(0);
+					race_pause_dialog_show(0);
 				}
 #if defined(DR_MULTIPLAYER)
 			}
 #endif // DR_MULTIPLAYER
 		}
 
-		if(D(___243d14h) != 0) break;
-	} // w
+		if(race_pause_dialog_result != 0) break;
+	}
 
-	race___46a10h();	// LEAVING RACE SCREEN ANIMATION
-	race___46738h__VGA13_PRESENTCLEARSCREEN();
+	gamepad_race_mode(0);
+
+	race_screen_transition_exit();	// LEAVING RACE SCREEN ANIMATION
+	VGA13_PRESENTCLEARSCREEN();
 
 	n = -1;
-	while(++n < NUM_OF_CARS) s_94[n].__54 = s_35e[n].Position;
+	while(++n < NUM_OF_CARS) car_params[n].FinishPosition = racers[n].Position;
 
-	___60719h();
+	system_exit_callback_clear();
 	dRally_Sound_stop();
 	dRally_Sound_release();
-	race___400ech();
+	race_sync_racer_stats();
 	race_free();
 	kmap[DR_SCAN_ESCAPE] = 0;
 }

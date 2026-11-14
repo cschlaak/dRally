@@ -1,0 +1,135 @@
+#include "drally.h"
+#include "dos.h"
+
+#define NUM_ATEXIT_CALLBACKS   0x40
+
+void_cb exit_cb_array[NUM_ATEXIT_CALLBACKS] = {0};
+
+static void dRally_System_doExitCallbacks(void){
+
+    unsigned int   n;
+    
+    n = NUM_ATEXIT_CALLBACKS;
+    while(n--){
+
+        if(exit_cb_array[n]){
+
+            printf("[dRally.System] Calling cleaning function @%p\n", exit_cb_array[n]);
+            exit_cb_array[n]();
+            exit_cb_array[n] = (void_cb)0;
+        }
+    }
+}
+
+static void exit_callbacks_compact(void){
+
+    int     m, n;
+
+    m = n = -1;
+
+    while(++m != NUM_ATEXIT_CALLBACKS){
+
+        if(exit_cb_array[m]) exit_cb_array[++n] = exit_cb_array[m];
+    }
+
+    while(++n != NUM_ATEXIT_CALLBACKS) exit_cb_array[n] = (void_cb)0;
+}
+
+void dRally_System_addExitCallback(void_cb fp){
+
+    unsigned int    n;
+
+    n = 0;
+    while(1){
+
+        if(exit_cb_array[n] == (void_cb)0){
+
+            exit_cb_array[n] = fp;
+            return;
+        }
+        else if(exit_cb_array[n] == fp){
+
+            return;
+        }
+
+        n++;
+    }
+}
+
+void dRally_System_removeExitCallback(void_cb fp){
+
+    unsigned int    n;
+
+    n = 0;
+    while(1){
+
+        if(exit_cb_array[n] == (void_cb)0){
+
+            return;
+        }
+        else if(exit_cb_array[n] == fp){
+
+            exit_cb_array[n] = (void_cb)0;
+            exit_callbacks_compact(); 
+            return;
+        }
+        
+        n++;
+    }
+}
+
+struct tm TimeInit;
+
+void _dos_gettime(struct dostime_t * __time){
+
+	Uint32 now;
+
+	now = (Uint32)SDL_GetTicks();
+	__time->hsecond = (now%1000)/10;
+	now /= 1000;
+	now += 3600*TimeInit.tm_hour+60*TimeInit.tm_min+TimeInit.tm_sec;
+    __time->second = now%60;
+	now /= 60;
+    __time->minute = now%60;
+	now /= 60;
+    __time->hour = now%24;
+}
+
+unsigned int __GET_TIMER_TICKS(void){
+#if defined(_WIN32)
+    return (Uint32)SDL_GetTicks();
+#else
+	time_t 		tmt;
+	struct tm 	ltm;
+
+	time(&tmt);
+	localtime_r(&tmt, &ltm);
+
+	return 1640625ULL*(3600*ltm.tm_hour+60*ltm.tm_min+ltm.tm_sec)/90112;
+#endif
+}
+
+void dRally_System_init(void){
+
+
+	if(!SDL_Init(SDL_INIT_VIDEO|SDL_INIT_GAMEPAD)){
+		
+		SDL_Log("Failed to init video subsystem: %s", SDL_GetError());
+	}
+
+#if !defined(_WIN32)
+	time_t 		tmt;
+
+    time(&tmt);
+    localtime_r(&tmt, &TimeInit);
+#endif
+
+    dRally_Memory_init();
+}
+
+void dRally_System_clean(void){
+
+    dRally_System_doExitCallbacks();
+    dRally_Memory_clean();
+	SDL_Quit();
+}

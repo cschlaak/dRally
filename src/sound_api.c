@@ -16,6 +16,8 @@ Error! E2028: dRally_Sound_quit is an undefined reference
 Error! E2028: dRally_Sound_adjustEffect is an undefined reference
 */
 #include "drally.h"
+#include "mod_s3m.h"
+#include "sound_internal.h"
 #include "draudio.h"
 #include "drmemory.h"
 #include "drencryption.h"
@@ -23,136 +25,111 @@ Error! E2028: dRally_Sound_adjustEffect is an undefined reference
 
 #define __BOUNDS(v, l, h) 	((v)<(l)?(l):(v)>(h)?(h):(v))
 
-typedef enum { NO_TRACKER, SCREAM_TRACKER_3, FAST_TRACKER_2 } TrackerType;
 
-#pragma pack(1)
-typedef struct sampledata_s {
-	__POINTER__	start_p;
-	__POINTER__ 	end_p;
-	__POINTER__ 	loopstart_p;
-	__POINTER__ 	loopend_p;
-	__BYTE__ 	flags;
-} sampledata_t;
-
-typedef struct samplelib_s {
-	int 			n_samples;
-	int 			n_msx_samples;
-	int 			n_sfx_samples;
-	__POINTER__ 			header_alloc;
-	__POINTER__			data_alloc;
-	__POINTER__ 			write_p;
-	sampledata_t * 	samples;
-	int *			samples_volume;
-	int * 			samples_frequency;
-} samplelib_t;
-
-typedef struct sound_mod_s {
-	int 	type;
-	int 	channels;
-	int 	samples;
-	__POINTER__ 	data;
-	__DWORD__ 	size;
-} sound_mod_t;
-
-typedef struct sound_s {
-	int 			channels;
-	sound_mod_t		msx;
-	sound_mod_t 	sfx;
-} sound_t;
-
-typedef struct music_s {
-    __BYTE__        ch_map[32];
-    __DWORD__ *     c2spd;
-    __POINTER__*     patterns;
-    __BYTE__ *      ch_settings;
-    __BYTE__ *	    orders;
-    __BYTE__ *      panning;
-    __BYTE__ *      volume;
-    __POINTER__      s3m_p;
-    __WORD__        n_patterns;
-    __BYTE__        n_orders;
-    __BYTE__        tempo;
-    __BYTE__        global_volume;
-    __BYTE__        speed;
-} music_t;
-
-extern music_t Music;
-extern sound_t Sound;
-extern samplelib_t SampleLib;
-
-extern __DWORD__ SOUND_SAMPLES;
-extern __BYTE__ SOUND_LOADED;
-extern __BYTE__ SOUND_PLANES;
 __BYTE__ SOUND_PLAYING = 0;
-extern __BYTE__ SOUND;
-extern __WORD__  SOUND_SAMPLERATE;
-extern __DWORD__ MASTER_VOLUME;
-extern __DWORD__ MSX_VOLUME;
-extern __DWORD__ SFX_VOLUME;
-extern __DWORD__ ___68910h_offset[32];
-extern __WORD__  ___688d0h_sample_id[32];
-extern __DWORD__ ___68990h[32];
-extern __DWORD__ ___68a10h[32];
-__WORD__ ___24e750h[32];
-extern __DWORD__ ___68a90h[32];
-extern __BYTE__ (*___68d48h)[0x20];
-extern int (*___68d40h)[0x100];
-extern double s3m_TickDuration_s;
-extern __BYTE__ * ___19a464h;
-
-extern int * ___68d34h_R_BFR;
-extern int * ___68d38h_L_BFR;
+__WORD__ ch_sfx_id[32];
+extern __BYTE__ (*audio_interp_table)[0x20];
+extern int (*audio_vol_table)[0x100];
 
 
-void audio_s16_stereo_cb(__POINTER__, unsigned char *, unsigned int);
-void SET_AUDIO_DATA_CB(void_cb);
-void DO_NOTHING(void);
-void ___65788h_updateVolume_cdecl(void);
-void dRally_System_addExitCallback(void_cb);
-void dRally_System_removeExitCallback(void_cb);
-__DWORD__ ___71a44h_cdecl(void);
-__BYTE__ ___71a88h_cdecl(__DWORD__);
-__DWORD__ MULSHIFT(__DWORD__, __DWORD__);
-void ___68c42h_cdecl(void);
-void ___685a4h_createPlanes_cdecl(void);
-void ___6ef2ch_init(void);
-void ___6ef2ch(void);
 
-SDL_AudioDeviceID audio_dev = 0;
 
+SDL_AudioStream * audio_stream = NULL;
+__BYTE__ audio_running = 0;		// 0: AUDIO_DATA_CB is DO_NOTHING, the device is paused
+
+
+// SDL asks for more data: mix exactly what it asks for (whole sample frames),
+// at most SOUND_SAMPLES at a time (the size of the mix buffers) -- nothing is
+// left queued in the stream, so the latency is just the device's buffer.
+// SDL holds the stream's lock while this runs (SET_AUDIO_DATA_CB()).
+static void SDLCALL audio_stream_feed(void * userdata, SDL_AudioStream * stream, int additional_amount, int total_amount){
+
+	static unsigned char 	chunk[SAMPLES*4];
+	int 					frames, n;
+
+	(void)userdata;
+	(void)total_amount;
+
+	frames = (additional_amount+3)/4;
+
+	while(audio_running&&(frames > 0)){
+
+		n = (frames < (int)SOUND_SAMPLES) ? frames : (int)SOUND_SAMPLES;
+		if(n > SAMPLES) n = SAMPLES;
+
+		audio_s16_stereo_cb(NULL, chunk, n*4);
+		SDL_PutAudioStreamData(stream, chunk, n*4);
+		frames -= n;
+	}
+}
+
+// Prints the device the stream plays on, when it is not the one printed last:
+// at the start, and on SDL's audio device events (IO_Loop()) -- the stream is on
+// the default device, which SDL switches to a new default device by itself.
+void dRally_Sound_deviceReport(void){
+
+	static char 		last[0x100];
+	char 				line[0x100];
+	SDL_AudioDeviceID 	dev;
+	SDL_AudioSpec 		spec;
+	const char * 		name;
+	int 				frames;
+
+	if(!audio_stream) return;
+
+	dev = SDL_GetAudioStreamDevice(audio_stream);
+	if(!SDL_GetAudioDeviceFormat(dev, &spec, &frames)) return;
+	if((name = SDL_GetAudioDeviceName(dev)) == NULL) name = "?";
+
+	SDL_snprintf(line, sizeof(line), "%s: %d hz, %d channels, %d frames buffer", name, spec.freq, spec.channels, frames);
+
+	if(strcmp(line, last) != 0){
+
+		strcpy(last, line);
+		printf("[dRally.SOUND] Audio device: %s\n", line);
+	}
+}
 
 void dRally_Sound_init(__BYTE__ sound){
 
-	SDL_AudioSpec a;
-	SDL_AudioSpec b;
+	SDL_AudioSpec 	spec, device;
+	char 			frames[0x10];
 
 	if((SOUND = !!sound)){
 
-		if(!audio_dev){
+		if(!audio_stream){
 
-			SDL_memset(&a, 0, sizeof(a));
-			a.freq = SOUND_SAMPLERATE;
-			a.format = AUDIO_S16SYS;
-			a.channels = 2;
-			a.samples = SOUND_SAMPLES;
-			a.callback = (SDL_AudioCallback)&audio_s16_stereo_cb;
-			a.userdata = NULL;
+			spec.format = SDL_AUDIO_S16;
+			spec.channels = 2;
+			spec.freq = SOUND_SAMPLERATE;
 
-			if(SDL_InitSubSystem(SDL_INIT_AUDIO)){
-				
+			if(!SDL_InitSubSystem(SDL_INIT_AUDIO)){
+
 				SDL_Log("Failed to init audio subsystem: %s", SDL_GetError());
 			}
 
-			printf("[dRally.SOUND] Opening audio device.\n");
-			audio_dev = SDL_OpenAudioDevice(NULL, 0, &a, &b, 0);
+			// the device buffer's duration SDL2 had (SDL_AudioSpec.samples at
+			// the old 22050 Hz, ~12 ms), in frames at the rate the device runs at
+			// (SDL converts our rate to it). Only a request: SDL may round it.
+			if(SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &device, NULL)&&(device.freq > 0)){
 
-			if(audio_dev == 0){
-				
+				sprintf(frames, "%u", SAMPLES*(__DWORD__)device.freq/22050);
+				SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, frames);
+			}
+
+			printf("[dRally.SOUND] Opening audio device.\n");
+			// the default device: SDL moves the stream to a new default device by itself
+			// (paused, as SDL2 opened it; SET_AUDIO_DATA_CB() resumes it)
+			audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, audio_stream_feed, NULL);
+
+			if(audio_stream == NULL){
+
 				SOUND = 0;
 				SDL_Log("Failed to open audio: %s", SDL_GetError());
 			}
 			else {
-				printf("[dRally.SOUND] Audio opened: %d hz, %d channels, %d samples\n", b.freq, b.channels, b.samples);
+				printf("[dRally.SOUND] Audio opened: %d hz, %d channels, mixing %u samples at a time\n", spec.freq, spec.channels, SOUND_SAMPLES);
+				dRally_Sound_deviceReport();
 			}
 		}
 	}
@@ -160,12 +137,12 @@ void dRally_Sound_init(__BYTE__ sound){
 
 void dRally_Sound_quit(void){
 
-	if(audio_dev){
+	if(audio_stream){
 
 		printf("[dRally.SOUND] Closing audio device.\n");
 
-		SDL_PauseAudioDevice(audio_dev, 1);
-		SDL_CloseAudioDevice(audio_dev);
+		SDL_DestroyAudioStream(audio_stream);		// closes the device too
+		audio_stream = NULL;
 	}
 }
 
@@ -175,7 +152,7 @@ void dRally_Sound_setMasterVolume(__DWORD__ vol){
 	if(SOUND&&SOUND_LOADED){
 	
 		MASTER_VOLUME = vol;
-		___65788h_updateVolume_cdecl();
+		sound_update_volume();
 	}
 }
 
@@ -185,7 +162,7 @@ void dRally_Sound_setMusicVolume(__DWORD__ vol){
 	if(SOUND&&SOUND_LOADED){
 	
 		MSX_VOLUME = vol;
-		___65788h_updateVolume_cdecl();
+		sound_update_volume();
 	}
 }
 
@@ -195,7 +172,7 @@ void dRally_Sound_setEffectsVolume(__DWORD__ vol){
 	if(SOUND&&SOUND_LOADED){
 
 		SFX_VOLUME = vol;
-		___65788h_updateVolume_cdecl();
+		sound_update_volume();
 	}
 }
 
@@ -208,10 +185,10 @@ void dRally_Sound_stop(void){
 
 		if(SOUND_PLANES){
 
-			dRMemory_free((__POINTER__)___68d40h);
-			dRMemory_free((__POINTER__)___68d34h_R_BFR);
-			dRMemory_free((__POINTER__)___68d38h_L_BFR);
-			dRMemory_free((__POINTER__)___68d48h);
+			dRMemory_free((__POINTER__)audio_vol_table);
+			dRMemory_free((__POINTER__)audio_right_buf);
+			dRMemory_free((__POINTER__)audio_left_buf);
+			dRMemory_free((__POINTER__)audio_interp_table);
 			SOUND_PLANES = 0;
 		}
 
@@ -230,7 +207,7 @@ void dRally_Sound_release(void){
 
 		if(Sound.msx.data){
 
-			if(Sound.msx.type) dRMemory_free(___19a464h);
+			if(Sound.msx.type) dRMemory_free(s3m_sample_buf);
 
 			dRMemory_free(Sound.msx.data);
 			Sound.msx.data = 0;
@@ -252,13 +229,10 @@ void dRally_Sound_release(void){
 	dRally_System_removeExitCallback(dRally_Sound_release);
 }
 
-void ___58b20h(unsigned int err_n, ...);
-void ___42944h(const char *err);
-__BYTE__ * S3M_getHeaderOrderList(s3m_t * s3m);
 
 void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, const char * sfx_f, __DWORD__ num_ch){
 
-    int		n, size_s3m, size_xm;
+    int		size_s3m, size_xm;
 	s3m_t *	musics_s3m;
 	xm_t *	effects_xm;
 	BPA * 	bpa;
@@ -271,7 +245,7 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 	bpa = bpa_open("MUSICS.BPA");
 
 	bpa_search(bpa, msx_f);
-	if((size_s3m = bpa_entry_size(bpa)) == 0){
+	if((size_s3m = (int)bpa_entry_size(bpa)) == 0){
         
         strcpy(err, "Problems with [");
         strcat(err, "MUSICS.BPA");
@@ -279,41 +253,41 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
         strcat(err, msx_f);
         strcat(err, " file!");
 		bpa_close(bpa);
-        ___42944h(err);
+        asset_fatal_error(err);
     }
 	else if((musics_s3m = (s3m_t *)dRMemory_alloc(size_s3m)) != (s3m_t *)0){
 	
 		bpa_read(bpa, (__POINTER__)musics_s3m);
 		dREncryption_decodeCMF((__POINTER__)musics_s3m, size_s3m);
-		musics_s3m->orderCount = SDL_SwapLE16(musics_s3m->orderCount);
-		musics_s3m->instrumentCount = SDL_SwapLE16(musics_s3m->instrumentCount);
-		musics_s3m->patternPtrCount = SDL_SwapLE16(musics_s3m->patternPtrCount);
-		musics_s3m->flags = SDL_SwapLE16(musics_s3m->flags);
-		musics_s3m->trackerVersion = SDL_SwapLE16(musics_s3m->trackerVersion);
-		musics_s3m->sampleType = SDL_SwapLE16(musics_s3m->sampleType);
-		musics_s3m->ptrSpecial = SDL_SwapLE16(musics_s3m->ptrSpecial);
-		if(strncmp(musics_s3m->sig2, "SCRM", 4)) ___58b20h(0x28, msx_f);
-    	if(S3M_getHeaderOrderList(musics_s3m)[0] == 0xff) ___58b20h(0x29, msx_f);
+		musics_s3m->orderCount = SDL_Swap16LE(musics_s3m->orderCount);
+		musics_s3m->instrumentCount = SDL_Swap16LE(musics_s3m->instrumentCount);
+		musics_s3m->patternPtrCount = SDL_Swap16LE(musics_s3m->patternPtrCount);
+		musics_s3m->flags = SDL_Swap16LE(musics_s3m->flags);
+		musics_s3m->trackerVersion = SDL_Swap16LE(musics_s3m->trackerVersion);
+		musics_s3m->sampleType = SDL_Swap16LE(musics_s3m->sampleType);
+		musics_s3m->ptrSpecial = SDL_Swap16LE(musics_s3m->ptrSpecial);
+		if(strncmp(musics_s3m->sig2, "SCRM", 4)) esp_fatal_error(0x28, msx_f);
+    	if(S3M_getHeaderOrderList(musics_s3m)[0] == 0xff) esp_fatal_error(0x29, msx_f);
 		__WORD__ *patterns = S3M_getHeaderPtrPatterns(musics_s3m);
 		for (int i = 0; i < musics_s3m->patternPtrCount; i++) {
-			patterns[i] = SDL_SwapLE16(patterns[i]);
+			patterns[i] = SDL_Swap16LE(patterns[i]);
 			s3m_pattern_t* pattern = S3M_getPattern(musics_s3m, i);
-			pattern->packed_len = SDL_SwapLE16(pattern->packed_len);
+			pattern->packed_len = SDL_Swap16LE(pattern->packed_len);
 		}
 		__WORD__* instruments = S3M_getHeaderPtrInstruments(musics_s3m);
 		for (int i = 0; i < musics_s3m->instrumentCount; i++) {
-			instruments[i] = SDL_SwapLE16(instruments[i]);
+			instruments[i] = SDL_Swap16LE(instruments[i]);
 			s3m_pcm_t* pcm = &S3M_getInstrument(musics_s3m, i)->pcm;
-			pcm->ptrDataL = SDL_SwapLE16(pcm->ptrDataL);
-			pcm->length = SDL_SwapLE32(pcm->length);
-			pcm->loopStart = SDL_SwapLE32(pcm->loopStart);
-			pcm->loopEnd = SDL_SwapLE32(pcm->loopEnd);
-			pcm->c2spd = SDL_SwapLE32(pcm->c2spd);
+			pcm->ptrDataL = SDL_Swap16LE(pcm->ptrDataL);
+			pcm->length = SDL_Swap32LE(pcm->length);
+			pcm->loopStart = SDL_Swap32LE(pcm->loopStart);
+			pcm->loopEnd = SDL_Swap32LE(pcm->loopEnd);
+			pcm->c2spd = SDL_Swap32LE(pcm->c2spd);
 		}
 	}
 
 	bpa_search(bpa, sfx_f);
-	if((size_xm = bpa_entry_size(bpa)) == 0){
+	if((size_xm = (int)bpa_entry_size(bpa)) == 0){
         
         strcpy(err, "Problems with [");
         strcat(err, "MUSICS.BPA");
@@ -321,46 +295,46 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
         strcat(err, sfx_f);
         strcat(err, " file!");
 		bpa_close(bpa);
-        ___42944h(err);
+        asset_fatal_error(err);
     }
 	else if((effects_xm = (xm_t *)dRMemory_alloc(size_xm)) != (xm_t *)0){
 
 		bpa_read(bpa, (__POINTER__)effects_xm);
 		dREncryption_decodeCMF((__POINTER__)effects_xm, size_xm);
-		effects_xm->version = SDL_SwapLE16(effects_xm->version);
-		effects_xm->headerSize = SDL_SwapLE32(effects_xm->headerSize);
-		effects_xm->songLength = SDL_SwapLE16(effects_xm->songLength);
-		effects_xm->restartPosition = SDL_SwapLE16(effects_xm->restartPosition);
-		effects_xm->channels = SDL_SwapLE16(effects_xm->channels);
-		effects_xm->patterns = SDL_SwapLE16(effects_xm->patterns);
-		effects_xm->instrumentCount = SDL_SwapLE16(effects_xm->instrumentCount);
-		effects_xm->flags = SDL_SwapLE16(effects_xm->flags);
-		effects_xm->defaultTempo = SDL_SwapLE16(effects_xm->defaultTempo);
-		effects_xm->defaultBPM = SDL_SwapLE16(effects_xm->defaultBPM);
-		if(strncmp(effects_xm->id, "Extended Module: ", 0x11)) ___58b20h(0x28, sfx_f);
-		if(effects_xm->sig1 != 0x1a) ___58b20h(0x28, sfx_f);
-		if(effects_xm->version < 0x104) ___58b20h(0x28, sfx_f);
+		effects_xm->version = SDL_Swap16LE(effects_xm->version);
+		effects_xm->headerSize = SDL_Swap32LE(effects_xm->headerSize);
+		effects_xm->songLength = SDL_Swap16LE(effects_xm->songLength);
+		effects_xm->restartPosition = SDL_Swap16LE(effects_xm->restartPosition);
+		effects_xm->channels = SDL_Swap16LE(effects_xm->channels);
+		effects_xm->patterns = SDL_Swap16LE(effects_xm->patterns);
+		effects_xm->instrumentCount = SDL_Swap16LE(effects_xm->instrumentCount);
+		effects_xm->flags = SDL_Swap16LE(effects_xm->flags);
+		effects_xm->defaultTempo = SDL_Swap16LE(effects_xm->defaultTempo);
+		effects_xm->defaultBPM = SDL_Swap16LE(effects_xm->defaultBPM);
+		if(strncmp(effects_xm->id, "Extended Module: ", 0x11)) esp_fatal_error(0x28, sfx_f);
+		if(effects_xm->sig1 != 0x1a) esp_fatal_error(0x28, sfx_f);
+		if(effects_xm->version < 0x104) esp_fatal_error(0x28, sfx_f);
 		for (int i = 0; i < effects_xm->patterns; i++) {
 			xm_pattern_t* pattern = XM_getPattern(effects_xm, i);
-			pattern->header_size = SDL_SwapLE32(pattern->header_size);
-			pattern->rows = SDL_SwapLE16(pattern->rows);
-			pattern->packed_size = SDL_SwapLE16(pattern->packed_size);
+			pattern->header_size = SDL_Swap32LE(pattern->header_size);
+			pattern->rows = SDL_Swap16LE(pattern->rows);
+			pattern->packed_size = SDL_Swap16LE(pattern->packed_size);
 		}
 		for (int i = 0; i < effects_xm->instrumentCount; i++) {
 			xm_instrument_t* inst = XM_getInstrument(effects_xm, i);
-			inst->size = SDL_SwapLE32(inst->size);
-			inst->n_samples = SDL_SwapLE16(inst->n_samples);
-			inst->sample_header_size = SDL_SwapLE32(inst->sample_header_size);
+			inst->size = SDL_Swap32LE(inst->size);
+			inst->n_samples = SDL_Swap16LE(inst->n_samples);
+			inst->sample_header_size = SDL_Swap32LE(inst->sample_header_size);
 			if (inst->n_samples > 0)
 			{
 				xm_sample_t* samp = XM_getInstrumentSamples(inst);
-				samp->size = SDL_SwapLE32(samp->size);
-				samp->loop_start = SDL_SwapLE32(samp->loop_start);
-				samp->loop_length = SDL_SwapLE32(samp->loop_length);
+				samp->size = SDL_Swap32LE(samp->size);
+				samp->loop_start = SDL_Swap32LE(samp->loop_start);
+				samp->loop_length = SDL_Swap32LE(samp->loop_length);
 				if (samp->type & 0x10) {
 					__WORD__* data = (__WORD__*)XM_getInstrumentSamplesData(inst);
-					for (int j = 0; j < samp->size / 2; j++) {
-						data[j] = SDL_SwapLE16(data[j]);
+					for (__DWORD__ j = 0; j < samp->size / 2; j++) {
+						data[j] = SDL_Swap16LE(data[j]);
 					}
 				}
 			}
@@ -372,7 +346,7 @@ void dRally_Sound_load(__DWORD__ msx_t, const char * msx_f, __DWORD__ sfx_t, con
 	dRAudio_load(musics_s3m, size_s3m, effects_xm, size_xm, num_ch);
 
 	MASTER_VOLUME = MSX_VOLUME = SFX_VOLUME = 0x10000;
-	___65788h_updateVolume_cdecl();
+	sound_update_volume();
 	dRally_System_addExitCallback(dRally_Sound_release);
 }
 
@@ -383,7 +357,7 @@ void dRally_Sound_play(void){
 
 	if(SOUND&&SOUND_LOADED){
 		
-		___685a4h_createPlanes_cdecl();
+		sound_create_planes();
 
 		if(Sound.msx.data){
 
@@ -405,26 +379,26 @@ void dRally_Sound_play(void){
 					else {
 						
 						n++;
-						___68a90h[n] = (Music.ch_settings[i] > 7) ? 0xc000 : 0x3000;
-						if(Music.panning&&(Music.panning[i]&0x20)) ___68a90h[n] = (Music.panning[i]&0xf)<<0xc;
+						ch_balance[n] = (Music.ch_settings[i] > 7) ? 0xc000 : 0x3000;
+						if(Music.panning&&(Music.panning[i]&0x20)) ch_balance[n] = (Music.panning[i]&0xf)<<0xc;
 						Music.ch_map[i] = n;
 					}
 				}
 
-				while(++n < 0x20) ___68a90h[n] = 0x8000;
+				while(++n < 0x20) ch_balance[n] = 0x8000;
 
-				memset(___24e750h, 0xffffffff, 0x40);
-				___6ef2ch_init();
-				SET_AUDIO_DATA_CB(&___6ef2ch);
+				memset(ch_sfx_id, 0xffffffff, 0x40);
+				sound_thread_init();
+				SET_AUDIO_DATA_CB(&sound_thread_tick);
 			}
 		}
 		else {
 
-			___68c42h_cdecl();
+			sound_tick();
 			s3m_TickDuration_s = 0.06;
 
 			n = -1;
-			while(++n < 0x20) ___68a90h[n] = 0x8000;
+			while(++n < 0x20) ch_balance[n] = 0x8000;
 		}
 
 		SOUND_PLAYING = 1;
@@ -439,11 +413,11 @@ void dRally_Sound_adjustEffect(__BYTE__ channel, __DWORD__ vol, __DWORD__ freq, 
 
 		channel += Sound.msx.channels-1;
 
-		if((channel < Sound.channels)&&(___24e750h[channel] != 0xffff)){
+		if((channel < Sound.channels)&&(ch_sfx_id[channel] != 0xffff)){
 
-			___68990h[channel] = MULSHIFT(SampleLib.samples_frequency[___24e750h[channel]], freq);
-			___68a10h[channel] = MULSHIFT(SampleLib.samples_volume[___24e750h[channel]], vol);
-			___68a90h[channel] = balance;
+			ch_note_freq[channel] = MULSHIFT(SampleLib.samples_frequency[ch_sfx_id[channel]], freq);
+			ch_volume[channel] = MULSHIFT(SampleLib.samples_volume[ch_sfx_id[channel]], vol);
+			ch_balance[channel] = balance;
 		}
 	}
 }
@@ -459,9 +433,9 @@ void dRally_Sound_pushEffect(__BYTE__ sfx_channel, __BYTE__ n, __DWORD__ offset,
 
 		if((l_channel < Sound.channels)&&(n <= SampleLib.n_sfx_samples)){
 
-			___68910h_offset[l_channel] = offset;
-			___688d0h_sample_id[l_channel] = SampleLib.n_msx_samples+n;
-			___24e750h[l_channel] = n;
+			ch_sample_offset[l_channel] = offset;
+			ch_sample_id[l_channel] = SampleLib.n_msx_samples+n;
+			ch_sfx_id[l_channel] = n;
 			dRally_Sound_adjustEffect(sfx_channel, vol, freq, balance);
 		}
 	}
@@ -480,20 +454,20 @@ void dRally_Sound_freeEffectChannel(__BYTE__ ch_num){
 
 		ch_num += Sound.msx.channels-1;
 
-		if(ch_num < Sound.channels) ___688d0h_sample_id[ch_num] = 0xffff;
+		if(ch_num < Sound.channels) ch_sample_id[ch_num] = 0xffff;
 	}
 
-	___24e750h[ch_num] = 0xffff;
+	ch_sfx_id[ch_num] = 0xffff;
 }
 
 // 000658b0h
 __DWORD__ dRally_Sound_getPosition(void){
 
-	return (SOUND&&SOUND_LOADED&&Sound.msx.type) ? ___71a44h_cdecl() : 0xffffffff;
+	return (SOUND&&SOUND_LOADED&&Sound.msx.type) ? sound_s3m_get_position() : 0xffffffff;
 }
 
 // 000658b8h
 __BYTE__ dRally_Sound_setPosition(__DWORD__ pos_n){
 
-	return (SOUND&&SOUND_LOADED&&Sound.msx.type) ? ___71a88h_cdecl(pos_n) : 0;
+	return (SOUND&&SOUND_LOADED&&Sound.msx.type) ? sound_s3m_set_position(pos_n) : 0;
 }

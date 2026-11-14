@@ -1,22 +1,40 @@
-.vscode
-*.kdev4
-build
-drally
-ipxnet/*.o
-ipxnet/ipxnet
-x64
-*.le
-*.exe
-*.err
-z_regex*
+# build output (CMake trees; the builds themselves go into the game folder,
+# below; relay/'s own builds)
+build/
+relay/drrelay
 *.o
 *.obj
+*.exe
+*.pdb
+*.ilk
+*.le
+*.err
+
+# the game folder drally/ (dRally/ until 2026-10-29): the user's game files,
+# settings, assets/ and every build
+drally/
+dRally/
+
+# SDL3's Windows development package, downloaded (see README.md)
+/SDL3-*/
+
+# snapshots and old asset trees (backups/), generated sources
+backups/
+*.zip
 *_asm.c
 *_ok.c
-*.zip
 *_32b.c
-*.INI
+z_regex*
+
+# the user's own game files and settings
 *.BPA*
 *.haf
 *.HAF
+*.INI
 *.CFG
+
+# local tools and editors
+.venv/
+.vscode/
+*.kdev4
+__pycache__/

@@ -9,7 +9,6 @@
 
 int dRally_Race_getSettings(int);
 void dRally_Race_setSettings(int);
-void dRally_Race_unsetSettings(int);
 void dRally_Race_toggleSettings(int);
 
 void race_msg(int msg_no);

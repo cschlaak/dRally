@@ -1,8 +1,7 @@
 #include "drally.h"
+#include "drally_structs_free.h"
 
-typedef char char80[80];
-
-const char80 ___18beb2h[10] = {
+const char80 final_challenge_text[10] = {
     [0] = "",
     [1] = "[Congratulations, driver.",
     [2] = "",
@@ -15,7 +14,7 @@ const char80 ___18beb2h[10] = {
     [9] = "",
 };
 
-const __BYTE__ ___196abch[] = {
+const __BYTE__ track_order[] = {
 // << Easy
     0,  // "Suburbia"
     7,  // "Holocaust"
@@ -56,136 +55,72 @@ const __BYTE__ ___196abch[] = {
     0
 };
 
-const __DWORD__ ___196af4h[9] = {
-    [0] = 0x24410,
-    [1] = 0x244a0,
-    [2] = 0x24530,
-    [3] = 0x26c38,
-    [4] = 0x26cc8,
-    [5] = 0x26d58,
-    [6] = 0x29460,
-    [7] = 0x294f0,
-    [8] = 0x29580
-};
-
-__DWORD__ ___185a14h_UseWeapons = 1;
-__DWORD__ ___185a18h = 0;
+__DWORD__ UseWeapons = 1;
+__DWORD__ post_race_event_type = 0;
 __DWORD__ ChatMaximized = 0;
-//extern __DWORD__ __attribute((alias("ChatMaximized"))) ___185a1ch;
-__DWORD__ ___185a20h = 0;
-__DWORD__ ___185a24h = 0;
-__DWORD__ ___185a28h = 0;
-__DWORD__ ___185a2ch = 0;
-__DWORD__ ___185a30h = 0;
-__DWORD__ ___185a34h = 0;
-__DWORD__ ___185a38h_delay = 0;
-__DWORD__ ___185a3ch = 0;
-__DWORD__ ___185a40h = 0;
-__DWORD__ ___185a44h = 0;
-__DWORD__ ___185a48h = 0;
-__DWORD__ ___185a4ch = 0;
-__DWORD__ ___185a50h = 0;
+//extern __DWORD__ __attribute((alias("ChatMaximized"))) ChatMaximized;
+__DWORD__ exit_to_next_screen = 0;
+__DWORD__ multiplayer_race_active = 0;
+__DWORD__ sound_restore_flag = 0;
+__DWORD__ return_from_underground = 0;
+__DWORD__ network_game_started = 0;
+__DWORD__ shop_anim_delay = 0;
+__DWORD__ career_first_run = 0;
+__DWORD__ underground_market_open = 0;
+__DWORD__ signup_tier1_offered = 0;
+__DWORD__ signup_tier2_offered = 0;
+__DWORD__ underground_market_available = 0;
+__DWORD__ race_position_idx = 0;
 __DWORD__ MP_MONEY = 10000;
-__DWORD__ ___185a58h = 0;
 
-__DWORD__ ___196a74h = 1;
-__DWORD__ ___196a78h = 0;
-__DWORD__ ___196a7ch = 0;
-__DWORD__ ___196a80h = 0;
-__DWORD__ ___196a84h = 0;
-__DWORD__ ___196a88h = 0;
+__DWORD__ chatbox_render_enabled = 1;
+__DWORD__ chat_new_message_flag = 0;
+__DWORD__ mp_show_results = 0;
+__DWORD__ multiplayer_in_game = 0;
 
-__DWORD__ ___196a90h_modem_dialing = 1;
-__DWORD__ ___196a94h_difficulty = 1;
-__DWORD__ ___196a98h = 0;
-__DWORD__ ___196a9ch = 0;
-__DWORD__ ___196aa0h = 0;
-__DWORD__ ___196aa4h = 0;
-__DWORD__ ___196aa8h = 0;
-__DWORD__ ___196aach = 0;
-__DWORD__ ___196ab0h = 0;
-__DWORD__ ___196ab4h = 0;
-__DWORD__ ___196ab8h = 0;
+__DWORD__ difficulty = 1;
+__DWORD__ race_count_in_series = 0;
+__DWORD__ inconceivable_event_pending = 0;	// "Inconceivable" bonus after the race: weapons race without a scratch (race_prepare_to_race.c)
+__DWORD__ reaper_event_pending = 0;			// "Reaper" bonus after the race: every other car wrecked, the player's not
+__DWORD__ job_steroids_result = 0;
+__DWORD__ job_hitman_result = 0;
+__DWORD__ job_target_racer_idx = 0;
+__DWORD__ player_crashed_flag = 0;
+__DWORD__ player_was_leading = 0;	// ahead of every other racer after the last race (cleared on loading a game)
+__DWORD__ num_selected_tracks = 0;
 
-__DWORD__ ___196ad4h = 0;
-__DWORD__ ___196ad8h = 0x1ff;
-__DWORD__ ___196adch = 2;
-__DWORD__ ___196ae0h = 0;
-__DWORD__ ___196ae4h = 0;
-__DWORD__ ___196ae8h = 0;
-__DWORD__ ___196aech = 0;
-__DWORD__ ___196af0h = 0;
+__DWORD__ race_series_idx = 0;
+__DWORD__ copper_palette_scroll = 0x1ff;
+__DWORD__ mp_player_count = 2;
+__DWORD__ race_prize_level = 0;
+__DWORD__ race_prize_money = 0;
+__DWORD__ race_prize_bonus = 0;
 
-__DWORD__ ___196b18h = 0xffffffff;
-__DWORD__ ___196b1ch = 0xffffffff;
-__DWORD__ ___196b20h = 0xffffffff;
-__DWORD__ ___196b24h = 5;
-
-__DWORD__ ___196bd8h = 0;
-__DWORD__ ___196bdch = 0;
-
-__DWORD__ ___196d84h = 1;
 int CURRENT_VIEWPORT_W = 320;
 int CURRENT_VIEWPORT_CENTER_X = 0x64;
 int CURRENT_VIEWPORT_H = 200;
-int CURRENT_VIEWPORT_CENTER_Y = 0x64;
 int CURRENT_VIEWPORT_X = 0;
-__DWORD__ ___196da0h = 1;
-__DWORD__ ___196da4h = 1;
-__DWORD__ ___196da8h = 1;
-__DWORD__ ___196dach = 0;
-__DWORD__ ___196db0h = 1;
-__DWORD__ ___196db4h = 1;
-__DWORD__ ___196db8h = 0;
-__DWORD__ ___196dbch = 0;
-__DWORD__ ___196dc0h = 0;
-__DWORD__ ___196dc4h = 0;
+__DWORD__ track_is_reversed = 0;
+__DWORD__ turbo_boost_streak = 0;
+__DWORD__ cheat_full_health = 0;
+__DWORD__ cheat_full_rocket_fuel = 0;
+__DWORD__ cheat_full_turbo = 0;
 int TRX_VIEWPORT_TL_X = 0;
 int TRX_VIEWPORT_TL_Y = 0;
-__DWORD__ ___196dd0h = 0;
-__DWORD__ ___196dd4h = 0;
-__DWORD__ ___196dd8h = 0;
-__DWORD__ ___196ddch = 0;
-__DWORD__ ___196de0h = 0;
-__DWORD__ ___196de4h = 0;
-__DWORD__ ___196de8h = 0;
-__DWORD__ ___196dech = 0;
-__DWORD__ ___196df0h = 0;
-__DWORD__ ___196df4h = 0;
-__DWORD__ ___196df8h = 0x28000;
+__DWORD__ pickup_spawn_timer = 0;
+__DWORD__ race_final_lap_flag = 0;
+__DWORD__ race_start_tick = 0;
+__DWORD__ race_phase = 0;
+__DWORD__ race_started_flag = 0;
+__DWORD__ warning_front_played = 0;
+__DWORD__ warning_rear_played = 0;
+__DWORD__ lap_notification_timer = 0;
+__DWORD__ warning_slow_played = 0;
+__DWORD__ engine_sound_freq = 0x28000;
 
-__DWORD__ ___196e60h = 0;
-__DWORD__ ___196e64h = 0;
-__DWORD__ ___196e68h = 0;
+__DWORD__ mp_state_packet_ready = 0;
 
-__DWORD__ ___196e70h = 0;
-__DWORD__ ___196e74h = 0x3f666666;
-__DWORD__ ___196e78h = 0x3f800000;
+__DWORD__ info_screen_fade_step = 0;
+__DWORD__ PHYSICS_DAMP_09 = 0x3f666666;
+__DWORD__ PHYSICS_DAMP_10 = 0x3f800000;
 
-__DWORD__ ___196efch = 0;
-
-__BYTE__ ___199f3ch = 0;
-
-__BYTE__ ___199f3dh = 0;
-__BYTE__ ___199f3eh = 1;
-__BYTE__ ___199f3fh = 2;
-__BYTE__ ___199f40h = 3;
-__BYTE__ ___199f41h = 4;
-__BYTE__ ___199f42h = 5;
-__BYTE__ ___199f43h = 6;
-__BYTE__ ___199f44h = 7;
-__BYTE__ ___199f45h = 8;
-
-__DWORD__ ___199f48h = 0;
-__DWORD__ ___199f4ch = 0;
-__DWORD__ ___199f50h = 0;
-__DWORD__ ___199f60h = 0;
-__DWORD__ ___199f64h = 0;
-__DWORD__ ___199f68h = 0;
-__DWORD__ ___199f6ch = 0;
-__DWORD__ ___199f70h = 0;
-__DWORD__ ___199f74h = 0;
-__DWORD__ ___199f78h = 0;
-
-__DWORD__ ___199fa4h = 0;
-__DWORD__ ___199fa8h = 0;

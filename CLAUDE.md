@@ -95,6 +95,7 @@ build/                CMake build trees, one per configure preset (git-ignored)
 drally/               The game folder: the user's game files, settings, assets/ and every
                        build (drally, drally-debug, drally-asan, drrelay -- .exe on Windows;
                        git-ignored)
+docs/                 screenshot.png for the README (the game's art: not MIT, credited there)
 todo.md                Short list of known in-progress cleanup items
 backups/              All snapshots (git-ignored): the src_backup_*.zip / src*.zip named in this
                        file (one before every step; take a new one the same way), the original

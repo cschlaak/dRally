@@ -5,6 +5,11 @@ original DOS game was decompiled and rewritten in portable C on SDL3 -- no
 emulator. You need the game files from your own copy of Death Rally (see
 "Installation").
 
+<img src="docs/screenshot.png" width="800" alt="A race in dRally at 1600x1200">
+
+<sub>Death Rally &copy; 1996 Remedy Entertainment / Apogee Software. Screenshot for
+illustration only, not covered by this project's MIT licence.</sub>
+
 #### Requirements
 
 * Linux/BSD: GCC or Clang, CMake 3.25 or newer (and make), SDL3 (3.2 or newer;

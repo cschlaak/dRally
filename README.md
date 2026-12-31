@@ -202,7 +202,8 @@ limited to the characters the game's fonts have (no umlauts or accents). The
 driving keys stay where they are on the keyboard, whatever the layout.
 
 Gamepads work everywhere (Xbox, PlayStation, Switch and most others; plug them
-in at any time). Buttons are named by their position on an Xbox pad:
+in at any time). They cannot type: confirming an empty name box with a gamepad
+connected enters "player". Buttons are named by their position on an Xbox pad:
 
 | | in a race | in menus and dialogs |
 |---|---|---|

@@ -297,3 +297,13 @@ void gamepad_drive(int player, gamepad_drive_t * drive){
 		s->mine_before = mine;
 	}
 }
+
+__BYTE__ gamepad_connected(void){
+
+	int 	n;
+
+	n = -1;
+	while(++n < GAMEPADS_MAX) if(slots[n].pad) return 1;
+
+	return 0;
+}

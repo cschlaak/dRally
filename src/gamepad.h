@@ -18,6 +18,7 @@ typedef struct gamepad_drive_s {
 
 } gamepad_drive_t;
 
+__BYTE__ gamepad_connected(void);
 void gamepad_event(const SDL_Event * e);
 void gamepad_poll(void);
 __BYTE__ gamepad_race_mode(__BYTE__ racing);

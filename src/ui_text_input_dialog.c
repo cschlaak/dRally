@@ -3,6 +3,7 @@
 #include "drally_keyboard.h"
 #include "drally_structs_fixed.h"
 #include "sfx.h"
+#include "gamepad.h"
 
 static char scancode_char_map[0x100];
 
@@ -108,6 +109,8 @@ __DWORD__ ui_text_input_dialog(__POINTER__ text_buffer, __DWORD__ panel_x, __DWO
 			break;
 		case DR_SCAN_ENTER:
 		case DR_SCAN_KP_ENTER:
+			// a gamepad cannot type: an empty name takes a default
+			if((strlen(text) == 0)&&(char_allow_table == text_input_allowed_chars)&&gamepad_connected()) strcpy(text, "player");
 			if(strlen(text) > 0) done = 0xffffffff;
 			if(portrait_mode != 0) player_racer->face = face;
 			if(portrait_mode != 0) player_racer->color = color;
